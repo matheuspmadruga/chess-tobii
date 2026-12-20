@@ -60,5 +60,6 @@ img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, para
 - **Fonte Nunito** (SIL Open Font License 1.1, via pacote `@fontsource/nunito`), embutida em `fonts/` (licença em `fonts/OFL-Nunito.txt`).
 - **chess.js** 1.4.0, de Jeff Hlywa: BSD-2-Clause (`lib/chess.js-LICENSE.txt`).
 - **Stockfish.js** 19 (build WASM de Nathan Rugg, a partir do Stockfish): GPL-3.0 (`lib/stockfish/Copying.txt`). Fonte: https://github.com/nmrugg/stockfish.js
+- **Música de fundo "Elevator Music"**, de Pro Sensory (OpenGameArt, https://opengameart.org/content/elevator-music): **CC0** (domínio público). O arquivo `audio/elevator.ogg` é uma versão em mono, comprimida, com o fim misturado ao começo para o loop não ter corte.
 - **Peças Staunty**, de sadsnake1 (conjunto do Lichess, extraído do pacote `cm-chessboard`): **CC BY-NC-SA 4.0**, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Apenas as cores foram trocadas. Uso **não comercial**; se o projeto for distribuído de forma comercial, troque o conjunto (a versão anterior usava "cburnett", GPLv2+, no histórico do Git).
 - **Logotipo** (`img/logo.webp`): cavalo de xadrez, imagem fornecida pelo Matheus (gerada por IA). O `img/logo.ico` fica guardado para o atalho da Fase 6.
