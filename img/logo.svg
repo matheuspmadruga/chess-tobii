@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Xadrez com o olhar">
+  <!-- Logotipo: um olho (o olhar) com um peão de xadrez como pupila. Paleta da seção 5. -->
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#24323F" stroke="#3E5468" stroke-width="4"/>
+  <!-- olho -->
+  <path d="M14 64 Q64 18 114 64 Q64 110 14 64 Z" fill="#1B2631" stroke="#5DADE2" stroke-width="5" stroke-linejoin="round"/>
+  <!-- íris -->
+  <circle cx="64" cy="64" r="28" fill="#6E8BA3"/>
+  <!-- peão -->
+  <g fill="#F4F6F7" stroke="#1C2833" stroke-width="2.5" stroke-linejoin="round">
+    <circle cx="64" cy="53" r="8"/>
+    <path d="M58 60 H70 L73 74 H55 Z"/>
+    <rect x="50" y="74" width="28" height="6" rx="3"/>
+  </g>
+</svg>

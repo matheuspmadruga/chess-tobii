@@ -4,30 +4,103 @@
   <meta charset="utf-8">
   <title>Xadrez</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <!-- Faixa livre no topo: reservada ao launchpad do Controle por olhar.
-       Não contém nada clicável (altura em --faixa-topo, no css/style.css). -->
-  <div id="faixa-topo" aria-hidden="true"></div>
+       Não contém nada clicável (altura em --top-strip, no css/style.css). -->
+  <div id="top-strip" aria-hidden="true"></div>
 
-  <main id="jogo">
-    <!-- O tabuleiro é montado por js/board.js -->
-    <div id="tabuleiro" role="grid" aria-label="Tabuleiro de xadrez"></div>
+  <!-- ===== Tela 1: carregando (aparece na hora, enquanto o motor inicia) ===== -->
+  <main id="screen-loading" class="screen">
+    <img class="logo" src="img/logo.svg" alt="">
+    <h1>Xadrez</h1>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loading-text" role="status">Preparando o computador…</p>
+    <!-- Só aparece se o motor falhar ao iniciar -->
+    <button type="button" id="button-retry" class="big-button wide" hidden>Tentar de novo</button>
+  </main>
 
-    <!-- Painel lateral: só status. Só reage a clique quando a partida acaba. -->
-    <aside id="painel">
-      <p id="status-vez" role="status" aria-live="polite"></p>
-      <p id="status-aviso" aria-live="polite"></p>
-      <p id="status-lance"></p>
-      <button id="botao-nova" type="button" hidden>↻ Nova partida</button>
+  <!-- ===== Tela 2: menu inicial com os níveis ===== -->
+  <main id="screen-menu" class="screen" hidden>
+    <header class="menu-header">
+      <img class="logo small" src="img/logo.svg" alt="">
+      <div>
+        <h1>Xadrez</h1>
+        <p>Escolha o nível para começar</p>
+      </div>
+    </header>
+    <div class="menu-buttons">
+      <button type="button" class="big-button" data-level="beginner">
+        <img src="pecas/wP.svg" alt=""><span>Iniciante</span>
+      </button>
+      <button type="button" class="big-button" data-level="medium">
+        <img src="pecas/wN.svg" alt=""><span>Médio</span>
+      </button>
+      <button type="button" class="big-button" data-level="advanced">
+        <img src="pecas/wK.svg" alt=""><span>Avançado</span>
+      </button>
+      <!-- Só aparece quando há uma partida em andamento -->
+      <button type="button" id="button-back" class="big-button secondary" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8 14 24l16 16" /></svg><span>Voltar ao jogo</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ===== Confirmação: descartar a partida em andamento (Sim e Não em lados opostos) ===== -->
+  <main id="screen-confirm" class="screen" hidden>
+    <p id="confirm-title">Começar uma nova partida?</p>
+    <p id="confirm-detail">A partida atual será perdida.</p>
+    <div class="confirm-buttons">
+      <button type="button" id="button-no" class="big-button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8 14 24l16 16" /></svg><span>Não, continuar</span>
+      </button>
+      <button type="button" id="button-yes" class="big-button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26l11 11L40 12" /></svg><span>Sim, começar</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ===== Tela 3: jogo (status | tabuleiro | controles) ===== -->
+  <main id="screen-game" class="screen" hidden>
+    <aside id="status-panel">
+      <p id="status-turn" role="status" aria-live="polite"></p>
+      <p id="status-alert" aria-live="polite"></p>
+      <p id="status-last"></p>
     </aside>
+
+    <div id="board-area">
+      <div id="board" role="grid" aria-label="Tabuleiro de xadrez"></div>
+
+      <!-- Fim de jogo: aviso grande sobre o tabuleiro, com o botão em destaque -->
+      <div id="end-card" hidden>
+        <p id="end-title" role="alert"></p>
+        <p id="end-detail"></p>
+        <button type="button" id="button-again">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 24a14 14 0 1 1-4.1-9.9M38 8v8h-8" /></svg>
+          <span>Nova partida</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="controls">
+      <button type="button" id="button-undo" class="control-button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 14 8 24l10 10M8 24h22a10 10 0 0 1 0 20h-6" transform="translate(0 -6)" /></svg>
+        <span>Desfazer</span>
+      </button>
+      <button type="button" id="button-menu" class="control-button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 14h32M8 24h32M8 34h32" /></svg>
+        <span>Menu</span>
+      </button>
+    </nav>
   </main>
 
   <!-- Ordem importa: biblioteca de regras, depois os módulos do jogo -->
   <script src="lib/chess.js"></script>
   <script src="js/gaze.js"></script>
   <script src="js/board.js"></script>
+  <script src="js/engine.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
