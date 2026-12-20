@@ -1,0 +1,158 @@
+/* Estilos do xadrez por olhar. Seções 4, 5 e 6 do CONTEXTO.md.
+   Regras: medidas só em vh/vmin/vw (a escala do Windows é 200%), cores frias e foscas,
+   sem :hover, sem rolagem, transições curtas (<= 200 ms). */
+
+:root {
+  /* ====== AJUSTE AQUI ====== */
+  --faixa-topo: 20vh;          /* faixa livre para o launchpad do Controle por olhar */
+  --margem-baixo: 3.5vh;         /* respiro embaixo do tabuleiro */
+  /* ========================= */
+
+  /* Paleta (seção 5) */
+  --fundo: #1B2631;
+  --painel: #24323F;
+  --borda: #3E5468;
+  --texto: #E3EAF0;
+  --casa-clara: #C5D3DE;
+  --casa-escura: #6E8BA3;
+  --selecao: #5DADE2;
+  --possivel: #48C9B0;
+  --ultimo: rgba(127, 179, 213, 0.45);
+  --xeque: #E6B07E;
+
+  /* Tabuleiro: ocupa a altura útil (abaixo da faixa), sem passar de 60% da largura */
+  --tab: min(calc(100vh - var(--faixa-topo) - var(--margem-baixo)), 60vw);
+  --casa: calc(var(--tab) / 8);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;              /* sem rolagem, nunca */
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#faixa-topo { height: var(--faixa-topo); }
+
+#jogo {
+  display: flex;
+  align-items: flex-start;
+  gap: 4vw;
+  padding: 0 3vw;
+  height: calc(100vh - var(--faixa-topo));
+}
+
+/* ---------- Tabuleiro ---------- */
+#tabuleiro {
+  width: var(--tab);
+  height: var(--tab);
+  flex: none;
+  display: grid;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  border: 0.6vh solid var(--borda);
+}
+
+.casa {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--casa-clara);
+  -webkit-tap-highlight-color: transparent;
+}
+.casa.escura { background: var(--casa-escura); }
+.casa:disabled { cursor: default; }      /* não reage: zona segura */
+.casa:focus { outline: none; }
+
+/* Último lance: fundo translúcido sobre a cor da casa */
+.casa.ultimo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ultimo);
+}
+
+.casa img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  pointer-events: none;
+}
+
+/* Peça selecionada: borda grossa azul (forma + cor) */
+.casa.selecionada {
+  box-shadow: inset 0 0 0 calc(var(--casa) * 0.09) var(--selecao);
+}
+
+/* Destino livre: círculo central verde-água */
+.casa.destino::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  height: 40%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--possivel);
+}
+/* Destino com captura: anel grande (forma diferente do círculo cheio) */
+.casa.destino.captura::after {
+  width: 86%;
+  height: 86%;
+  background: transparent;
+  border: calc(var(--casa) * 0.08) solid var(--possivel);
+}
+
+/* Xeque: anel âmbar ao redor do rei */
+.casa.xeque::after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  border: calc(var(--casa) * 0.08) solid var(--xeque);
+}
+
+/* ---------- Painel de status ---------- */
+#painel {
+  flex: 1;
+  min-width: 0;
+  height: var(--tab);
+  padding: 3vh 3vh;
+  background: var(--painel);
+  border: 0.4vh solid var(--borda);
+  display: flex;
+  flex-direction: column;
+  gap: 3vh;
+}
+#painel p { margin: 0; line-height: 1.2; }
+#status-vez   { font-size: 7vh; font-weight: 600; }
+#status-aviso { font-size: 6vh; font-weight: 600; min-height: 7vh; }
+#status-aviso.alerta { color: var(--xeque); }   /* âmbar só para o xeque */
+#status-lance { font-size: 4.7vh; }
+
+#botao-nova {
+  margin-top: auto;
+  height: 22vh;
+  width: 100%;
+  font: inherit;
+  font-size: 6vh;
+  font-weight: 600;
+  color: var(--texto);
+  background: var(--fundo);
+  border: 0.6vh solid var(--borda);
+  border-radius: 2vh;
+  -webkit-tap-highlight-color: transparent;
+}
+#botao-nova[hidden] { display: none; }
+#botao-nova:focus { outline: none; }
