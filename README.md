@@ -52,7 +52,7 @@ js/gaze.js          bloqueio de 600 ms contra acionamento duplo
 lib/chess.js        regras do xadrez
 lib/stockfish/      Stockfish 19 lite (WASM, thread única)
 pecas/              peças em SVG
-img/logo.svg        logotipo e favicon
+img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, para o atalho da Fase 6)
 ```
 
 ## Licenças de terceiros
@@ -60,4 +60,4 @@ img/logo.svg        logotipo e favicon
 - **chess.js** 1.4.0, de Jeff Hlywa: BSD-2-Clause (`lib/chess.js-LICENSE.txt`).
 - **Stockfish.js** 19 (build WASM de Nathan Rugg, a partir do Stockfish): GPL-3.0 (`lib/stockfish/Copying.txt`). Fonte: https://github.com/nmrugg/stockfish.js
 - **Peças Staunty**, de sadsnake1 (conjunto do Lichess, extraído do pacote `cm-chessboard`): **CC BY-NC-SA 4.0**, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Apenas as cores foram trocadas. Uso **não comercial**; se o projeto for distribuído de forma comercial, troque o conjunto (a versão anterior usava "cburnett", GPLv2+, no histórico do Git).
-- **Logotipo** (`img/logo.svg`): desenho próprio do projeto.
+- **Logotipo** (`img/logo.webp`): cavalo de xadrez, imagem fornecida pelo Matheus (gerada por IA). O `img/logo.ico` fica guardado para o atalho da Fase 6.
