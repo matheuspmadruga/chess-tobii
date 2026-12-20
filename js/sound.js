@@ -11,7 +11,7 @@
    O botão Som/Mudo liga e desliga jogadas e música juntos. */
 const Sound = (() => {
   const VOLUME = 0.35;           // 35% do volume completo (era 50%)
-  const MUSIC_VOLUME = 0.2;      // música de fundo: bem abaixo dos "tocs", mas audível (fração do VOLUME)
+  const MUSIC_VOLUME = 0.3;      // música de fundo: bem abaixo dos "tocs", mas audível (fração do VOLUME)
   const STORAGE_KEY = "xadrez.sound";
 
   let ctx = null;
@@ -186,5 +186,15 @@ const Sound = (() => {
     return enabled;
   }
 
-  return { play, toggle, isEnabled, build, VOLUME };
+  /** Para conferir a versão e o estado do áudio: no Console do navegador, digite Sound.status() */
+  const VERSION = "áudio v3 (acorde contínuo)";
+  function status() {
+    return { versao: VERSION, som: enabled, contexto: ctx ? ctx.state : "ainda não criado", musica: musicOn, volumeMusica: musicBus ? musicBus.gain.value : 0 };
+  }
+  // A versão aparece no título da aba do navegador (sem mexer na tela do jogo)
+  document.title = document.title.replace(/ · .*$/, "") + " · " + VERSION;
+  // Se o navegador suspender o áudio (ex.: aba em segundo plano), o próximo clique retoma a música
+  setInterval(() => { if (enabled && musicOn && ctx && ctx.state === "suspended") ctx.resume(); }, 2000);
+
+  return { play, toggle, isEnabled, build, status, VOLUME };
 })();
