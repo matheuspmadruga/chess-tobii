@@ -5,8 +5,8 @@
    (ganho 0,35 no controle geral). Para mudar, edite VOLUME abaixo.
    O som é curto e grave, tipo "toc" de madeira, para não assustar nem cansar.
 
-   MÚSICA: 5 faixas CC0 de "música de elevador/jazz suave" em audio/, em loop, trocando a cada
-   5 minutos com transição suave. Volume em MUSIC_VOLUME (sempre bem abaixo dos "tocs").
+   MÚSICA: 7 faixas CC0 de "música de elevador/jazz suave" em audio/, em loop, trocando a cada
+   5 minutos com transição suave, sempre em ordem aleatória. Volume em MUSIC_VOLUME (sempre bem abaixo dos "tocs").
    O botão Som/Mudo liga e desliga jogadas e música juntos. */
 const Sound = (() => {
   const VOLUME = 0.35;           // 35% do volume completo (era 50%)
@@ -80,15 +80,16 @@ const Sound = (() => {
   }
 
   // ---------- Música de fundo ----------
-  // 5 faixas de "música de elevador/jazz suave", todas CC0 (ver README), em loop sem corte
+  // 7 faixas de "música de elevador/jazz suave", todas CC0 (ver README), em loop sem corte
   // (o fim de cada arquivo já foi misturado com o começo). Cada uma toca por 5 minutos e então
-  // dá lugar à próxima com uma transição suave. A primeira é sempre a "elevator1"; as outras
-  // entram em ordem sorteada. Só a faixa da vez é baixada (e a seguinte, pouco antes da troca),
+  // dá lugar à próxima com uma transição suave. A primeira e as seguintes são sempre sorteadas
+  // (sem sequência fixa): sorteia-se uma rodada com as 7 em ordem aleatória, e a nova rodada
+  // nunca começa com a faixa que acabou de tocar. Só a faixa da vez é baixada (e a seguinte, pouco antes da troca),
   // então a abertura continua leve.
-  const TRACKS = ["audio/elevator1.ogg", "audio/elevator2.ogg", "audio/jazz.ogg", "audio/taken.ogg", "audio/cafe.ogg"];
+  const TRACKS = ["audio/elevator1.ogg", "audio/elevator2.ogg", "audio/jazz.ogg", "audio/taken.ogg", "audio/cafe.ogg", "audio/onestep.ogg", "audio/ladada.ogg"];
   const TRACK_MS = 5 * 60 * 1000;   // tempo de cada faixa
   const FADE_S = 5;                 // duração da transição entre faixas (segundos)
-  let order = shuffledOrder();
+  let order = shuffledOrder(-1);
   let trackIndex = 0;
   let musicBus = null;
   let current = null;               // { src, gain } da faixa tocando
@@ -97,13 +98,16 @@ const Sound = (() => {
   let tracksLoaded = 0;
   const buffers = {};               // url -> Promise do áudio decodificado
 
-  function shuffledOrder() {
-    const rest = [1, 2, 3, 4];
-    for (let i = rest.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [rest[i], rest[j]] = [rest[j], rest[i]];
-    }
-    return [0, ...rest];
+  /** Ordem aleatória de todas as faixas; a primeira nunca é `notFirst` (a que acabou de tocar). */
+  function shuffledOrder(notFirst) {
+    const o = TRACKS.map((_, i) => i);
+    do {
+      for (let i = o.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [o[i], o[j]] = [o[j], o[i]];
+      }
+    } while (o[0] === notFirst);
+    return o;
   }
 
   /** Baixa e decodifica uma faixa (uma vez só). Se falhar, o jogo segue, só sem música. */
@@ -150,14 +154,14 @@ const Sound = (() => {
       startTrack(buf, fade);
       clearTimeout(switchTimer);
       switchTimer = setTimeout(nextTrack, TRACK_MS);
-      loadTrack(TRACKS[order[(trackIndex + 1) % order.length]]);   // pré-carrega a próxima
+      if ((trackIndex + 1) % order.length !== 0) loadTrack(TRACKS[order[trackIndex + 1]]);   // pré-carrega a próxima (na virada de rodada a ordem ainda será sorteada)
     });
   }
 
   function nextTrack() {
     if (!musicOn) return;
     trackIndex++;
-    if (trackIndex % order.length === 0) order = shuffledOrder();   // nova rodada, ordem nova
+    if (trackIndex % order.length === 0) order = shuffledOrder(order[order.length - 1]);   // nova rodada, ordem nova
     playCurrent(FADE_S);
   }
 
@@ -211,7 +215,7 @@ const Sound = (() => {
   }
 
   /** Para conferir a versão e o estado do áudio: no Console do navegador, digite Sound.status() */
-  const VERSION = "áudio v5 (5 faixas)";
+  const VERSION = "áudio v6 (7 faixas)";
   function status() {
     return { versao: VERSION, som: enabled, contexto: ctx ? ctx.state : "ainda não criado", musica: musicOn, volumeMusica: musicBus ? musicBus.gain.value : 0, faixasCarregadas: tracksLoaded, faixaAtual: current ? TRACKS[order[trackIndex % order.length]] : null };
   }
