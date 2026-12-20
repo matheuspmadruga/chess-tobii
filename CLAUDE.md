@@ -13,3 +13,4 @@ Regras rápidas:
 - Ao terminar, explique como testar e sugira a mensagem de commit.
 - Ao fim de cada fase, use a webapp-testing para testar o jogo em 960×600 e anexe as capturas de tela.
 - Em caso de conflito, as regras do CONTEXTO.md têm prioridade sobre qualquer skill.
+- A skill accessibility-review vale só para contraste de cores e texto alternativo; teclado, foco, alvo de 44 px e leitor de tela não se aplicam (CONTEXTO.md seção 4).
