@@ -40,12 +40,12 @@ function Find-Browser {
     return $null
 }
 
-# Abre o jogo em janela de aplicativo, tela cheia, sem barra de endereço.
+# Abre o jogo em janela de aplicativo maximizada, sem barra de endereço.
 # Perfil próprio (--user-data-dir): não mexe no Edge normal e o processo só termina ao fechar a janela.
 function Start-Game($browser, $url) {
     $edgeArgs = @(
         "--app=$url",
-        '--start-fullscreen',
+        '--start-maximized',   # janela maximizada (não tela cheia): barra de tarefas e botões de fechar/minimizar continuam visíveis
         "--user-data-dir=`"$dataDir\perfil`"",
         '--no-first-run',
         '--no-default-browser-check',
@@ -103,6 +103,7 @@ if (-not $listener) {
 Set-Content -Path $portFile -Value $port
 Write-Log "Servidor em http://localhost:$port/ servindo $root"
 
+$quit = $false
 $proc = Start-Game $browser "http://localhost:$port/"
 $rootFull = [System.IO.Path]::GetFullPath($root)
 
@@ -119,11 +120,21 @@ function Send-Response($ctx, $status, [byte[]]$bytes, $type) {
 try {
     $task = $listener.GetContextAsync()
     # Enquanto a janela do jogo estiver aberta, atende os pedidos
-    while (-not $proc.HasExited) {
+    while (-not $proc.HasExited -and -not $quit) {
         if (-not $task.Wait(250)) { continue }
         $ctx = $task.Result
         $task = $listener.GetContextAsync()
         try {
+            # Botão "Sair" do jogo: só POST com o cabeçalho X-Xadrez (outra página não consegue enviar sem pré-verificação)
+            if ($ctx.Request.Url.AbsolutePath -eq '/sair') {
+                if ($ctx.Request.HttpMethod -eq 'POST' -and $ctx.Request.Headers['X-Xadrez'] -eq '1') {
+                    Send-Response $ctx 200 ([System.Text.Encoding]::UTF8.GetBytes('ok')) 'text/plain; charset=utf-8'
+                    $quit = $true
+                } else {
+                    Send-Response $ctx 403 ([System.Text.Encoding]::UTF8.GetBytes('proibido')) 'text/plain; charset=utf-8'
+                }
+                continue
+            }
             $rel = [System.Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath).TrimStart('/')
             if ($rel -eq '') { $rel = 'index.html' }
             $file = [System.IO.Path]::GetFullPath((Join-Path $rootFull $rel))
@@ -144,6 +155,15 @@ try {
         }
     }
 } finally {
+    # Se saiu pelo botão "Sair", fecha a janela do jogo (e qualquer processo do perfil do jogo)
+    if ($quit) {
+        try { $proc.CloseMainWindow() | Out-Null; Start-Sleep -Milliseconds 800 } catch {}
+        try {
+            Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" |
+                Where-Object { $_.CommandLine -and $_.CommandLine.Contains("$dataDir\perfil") } |
+                ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        } catch { Write-Log "Falha ao fechar o navegador: $_" }
+    }
     try { $listener.Stop() } catch {}
     try { $mutex.ReleaseMutex() } catch {}
     Write-Log 'Encerrado.'

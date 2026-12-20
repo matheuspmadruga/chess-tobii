@@ -12,6 +12,8 @@
   let last = null;            // { from, to } do último lance
   let thinking = false;       // o computador está pensando
   let pendingLevel = null;    // nível escolhido, aguardando a confirmação de descartar a partida
+  let confirmBack = "game";   // tela para onde o "Não" volta (jogo ou menu)
+  let confirmYes = null;      // o que o "Sim" faz na tela de confirmação
   let shownSignature = "";       // assinatura da lista de peças comidas já desenhada
   let shownCaptures = {};     // contagem já mostrada, para animar só a peça nova
   let engineFailed = false;   // o motor falhou no meio da partida
@@ -62,18 +64,61 @@
     showScreen("menu");
   }
 
+  /** Mostra a confirmação grande (Não à esquerda, Sim à direita) — regra 6. */
+  function askConfirm({ title, detail, no, yes, back, onYes }) {
+    $("confirm-title").textContent = title;
+    $("confirm-detail").textContent = detail;
+    $("label-no").textContent = no;
+    $("label-yes").textContent = yes;
+    confirmBack = back;
+    confirmYes = onYes;
+    showScreen("confirm");
+  }
+
   /** Escolheu um nível: se há partida em andamento, pede confirmação antes de descartá-la (regra 6). */
   function chooseLevel(id) {
     if (game && !game.isGameOver() && game.history().length > 0) {
       pendingLevel = id;
-      showScreen("confirm");
+      askConfirm({
+        title: "Começar uma nova partida?", detail: "A partida atual será perdida.",
+        no: "Não, continuar", yes: "Sim, começar", back: "game", onYes: () => startGame(pendingLevel),
+      });
     } else {
       startGame(id);
     }
   }
   // Não e Sim ficam em lados opostos da tela
-  $("button-no").addEventListener("click", () => Gaze.activate("no", () => showScreen("game")));
-  $("button-yes").addEventListener("click", () => Gaze.activate("yes", () => startGame(pendingLevel)));
+  $("button-no").addEventListener("click", () => Gaze.activate("no", () => showScreen(confirmBack)));
+  $("button-yes").addEventListener("click", () => Gaze.activate("yes", () => confirmYes && confirmYes()));
+
+  // ---------- Sair do jogo (menu e tela de jogo): confirmação e depois fecha tudo ----------
+  function askQuit(from) {
+    askConfirm({
+      title: "Sair do jogo?",
+      detail: game && !game.isGameOver() && game.history().length > 0 ? "A partida atual será perdida." : "O jogo será fechado.",
+      no: "Não, ficar", yes: "Sim, sair", back: from, onYes: quit,
+    });
+  }
+  /** Pede ao servidor local (servidor.ps1) para fechar a janela e se encerrar. */
+  function quit() {
+    Engine.stop();
+    $("loading-text").textContent = "Até logo!";
+    $("loading-text").classList.remove("error");
+    $("button-retry").hidden = true;
+    document.querySelector(".spinner").classList.add("stopped");
+    showScreen("loading");
+    // O cabeçalho X-Xadrez impede que outra página qualquer dispare a saída
+    fetch("/sair", { method: "POST", headers: { "X-Xadrez": "1" } }).then((r) => {
+      if (!r.ok) throw new Error("sair");
+    }).catch(() => {
+      // Sem o servidor do atalho (ex.: python -m http.server) não há como fechar sozinho
+      $("loading-text").textContent = "Pode fechar esta janela.";
+      $("button-retry").hidden = false;     // saída: volta ao menu em vez de ficar sem botão
+      window.close();
+    });
+  }
+  $("button-exit").addEventListener("click", () => Gaze.activate("exit-menu", () => askQuit("menu")));
+  $("button-exit-game").addEventListener("click", () => Gaze.activate("exit-game", () => askQuit("game")));
 
   function startGame(id) {
     engineFailed = false;
