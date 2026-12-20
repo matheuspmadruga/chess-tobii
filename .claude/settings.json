@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./lib/**)",
+      "Read(./pecas/**)"
+    ]
+  }
+}
