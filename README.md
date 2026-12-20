@@ -30,14 +30,29 @@ Para mudar, edite `LEVELS` em `js/engine.js`.
 
 ## Como rodar
 
-O motor roda num Web Worker, que o Chrome/Edge **não permitem** com `file://`. Abra por um servidor local:
+O motor roda num Web Worker, que o Chrome/Edge **não permitem** com `file://`. Por isso o jogo precisa de um servidor local. Há duas formas:
+
+### Opção 1: um clique, sem Python (recomendada, é a do computador do seu pai)
+
+Usa só o que já vem no Windows 11 (PowerShell e Edge). Sem administrador, sem instalar nada.
+
+1. Copie a pasta `chess-tobii` inteira (pelo pen drive) para o computador, por exemplo em `Documentos`.
+2. Na pasta, dê duplo clique em **`criar-atalho.vbs`**. Aparece "Pronto!" e o atalho **Xadrez** (com o cavalo) surge na Área de Trabalho.
+3. Para jogar, dê duplo clique no atalho **Xadrez** (ou em `iniciar-xadrez.vbs`). O jogo abre em tela cheia, sem barra de endereço e sem janela de console.
+4. Para sair, feche a janela do jogo (Alt+F4). O servidor se encerra sozinho.
+
+Se mudar a pasta de lugar, rode `criar-atalho.vbs` de novo. Se não abrir, veja o log em `%LOCALAPPDATA%\XadrezTobii\log.txt`.
+
+Como funciona: `iniciar-xadrez.vbs` chama `servidor.ps1` com a janela oculta. O script serve a pasta do jogo em `http://localhost:8765/` (se a porta estiver ocupada, tenta as seguintes), abre o Edge em modo aplicativo/tela cheia com um perfil próprio (não mexe no Edge normal; o volume e as preferências ficam guardados nesse perfil) e encerra o servidor quando a janela fecha. Sem Edge, usa o Chrome.
+
+### Opção 2: com Python (para desenvolver)
 
 ```
 cd chess-tobii
 python -m http.server 8000
 ```
 
-e acesse `http://localhost:8000` no Edge ou Chrome (F11 para tela cheia). Se abrir o `index.html` direto do disco, aparece um aviso com o botão "Tentar de novo". O atalho de um clique (servidor local + tela cheia) fica para a Fase 6.
+e acesse `http://localhost:8000` no Edge ou Chrome (F11 para tela cheia). Se abrir o `index.html` direto do disco, aparece um aviso com o botão "Tentar de novo".
 
 ## Estrutura
 
@@ -52,7 +67,10 @@ js/gaze.js          bloqueio de 600 ms contra acionamento duplo
 lib/chess.js        regras do xadrez
 lib/stockfish/      Stockfish 19 lite (WASM, thread única)
 pecas/              peças em SVG
-img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, para o atalho da Fase 6)
+iniciar-xadrez.vbs  duplo clique: servidor + jogo em tela cheia (sem console)
+servidor.ps1        servidor local em PowerShell (HttpListener) e abertura do Edge
+criar-atalho.vbs    cria o atalho "Xadrez" na Área de Trabalho com o logo.ico
+img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, ícone do atalho)
 ```
 
 ## Licenças de terceiros
