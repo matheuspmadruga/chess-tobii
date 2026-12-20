@@ -67,6 +67,13 @@
     <aside id="status-panel">
       <p id="status-turn" role="status" aria-live="polite"></p>
       <p id="status-alert" aria-live="polite"></p>
+      <!-- Peças comidas (só para olhar, não reagem ao clique) -->
+      <section id="captured" aria-label="Peças comidas">
+        <p class="cap-label">Você</p>
+        <div id="cap-you" class="cap-list"></div>
+        <p class="cap-label">Computador</p>
+        <div id="cap-computer" class="cap-list"></div>
+      </section>
       <p id="status-last"></p>
     </aside>
 
@@ -91,7 +98,7 @@
       </button>
       <button type="button" id="button-sound" class="control-button small">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h8l10-8v28l-10-8H6z" /><path class="waves" d="M31 17a10 10 0 0 1 0 14M36 12a17 17 0 0 1 0 24" /><path class="muted" d="M32 18l10 12M42 18 32 30" /></svg>
-        <span id="sound-label">Com som</span>
+        <span id="sound-label">Som</span>
       </button>
       <button type="button" id="button-menu" class="control-button">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 14h32M8 24h32M8 34h32" /></svg>

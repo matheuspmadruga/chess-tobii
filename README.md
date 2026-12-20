@@ -9,8 +9,9 @@ Veja o `CONTEXTO.md` para requisitos, fases e decisões.
 Ele joga de Brancas contra o Stockfish, só com o clique esquerdo (Modo A).
 
 - **Abertura:** tela de carregamento com o logotipo e depois 3 botões de nível: Iniciante, Médio, Avançado. O nível já começa a partida (1 clique).
-- **Jogada:** 2 cliques (a peça e o destino). O computador responde sozinho ("Computador pensando…").
-- **Som:** cada jogada faz um "toc" baixo (50% do volume completo, ajustável em `VOLUME` no `js/sound.js`). O botão "Com som / Mudo" desliga e a escolha fica guardada.
+- **Jogada:** 2 cliques (a peça e o destino). O computador responde sozinho ("Pensando…").
+- **Peças comidas:** aparecem no painel da esquerda (só para olhar), com uma entrada suave.
+- **Som:** cada jogada faz um "toc" baixo (50% do volume completo, ajustável em `VOLUME` no `js/sound.js`). O botão "Som / Mudo" desliga e a escolha fica guardada.
 - **Desfazer:** 1 clique volta a jogada dele e a resposta do computador.
 - **Menu:** volta à tela de níveis, com "Voltar ao jogo". Trocar de partida com uma em andamento pede confirmação (Não à esquerda, Sim à direita).
 - **Fim de jogo:** aviso grande sobre o tabuleiro (xeque-mate, empate) com "Nova partida" no mesmo nível.

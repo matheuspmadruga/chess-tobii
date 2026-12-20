@@ -10,6 +10,7 @@ const Sound = (() => {
 
   let ctx = null;
   let master = null;
+  let limiter = null;            // trava de segurança: nenhum pico passa do teto, mesmo que alguém mude o som
   let enabled = readSetting();
 
   function readSetting() {
@@ -25,6 +26,10 @@ const Sound = (() => {
       master = ctx.createGain();
       master.gain.value = VOLUME;
       master.connect(ctx.destination);
+      limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -8;
+      limiter.ratio.value = 20;
+      limiter.connect(master);
     }
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
@@ -36,7 +41,7 @@ const Sound = (() => {
    */
   function build(c, dest, kind, t0) {
     const capture = kind === "capture";
-    const peak = capture ? 0.85 : 0.6;          // antes do controle geral de 50%
+    const peak = capture ? 0.7 : 0.6;          // antes do controle geral de 50%
     const freq = capture ? 130 : 190;
     const dur = capture ? 0.16 : 0.11;
 
@@ -73,7 +78,7 @@ const Sound = (() => {
   function play(kind) {
     if (!enabled) return;
     const c = ensureContext();
-    if (c) build(c, master, kind, c.currentTime);
+    if (c) build(c, limiter, kind, c.currentTime);
   }
 
   function isEnabled() { return enabled; }
