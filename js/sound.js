@@ -5,13 +5,12 @@
    (ganho 0,35 no controle geral). Para mudar, edite VOLUME abaixo.
    O som é curto e grave, tipo "toc" de madeira, para não assustar nem cansar.
 
-   MÚSICA: ambiente contínuo e calmo gerado por código (sem arquivo de áudio, então não pesa
-   na abertura): um acorde suave que muda devagar, em ordem sorteada, sem "loop" perceptível.
-   Volume em MUSIC_VOLUME.
+   MÚSICA: faixa de "música de elevador" (CC0) em audio/elevator.ogg, em loop, baixada só no
+   primeiro clique. Volume em MUSIC_VOLUME (sempre bem abaixo dos "tocs").
    O botão Som/Mudo liga e desliga jogadas e música juntos. */
 const Sound = (() => {
   const VOLUME = 0.35;           // 35% do volume completo (era 50%)
-  const MUSIC_VOLUME = 0.3;      // música de fundo: bem abaixo dos "tocs", mas audível (fração do VOLUME)
+  const MUSIC_VOLUME = 0.12;     // música de fundo: bem abaixo dos "tocs" (pico ~0,04 contra ~0,2 dos tocs)
   const STORAGE_KEY = "xadrez.sound";
 
   let ctx = null;
@@ -81,92 +80,67 @@ const Sound = (() => {
   }
 
   // ---------- Música de fundo ----------
-  // Contínua: um acorde suave que nunca para e muda devagar (a cada 18–30 s, em ordem sorteada),
-  // com leve ondulação de volume. Fica em notas médias (220–660 Hz) porque as caixinhas do
-  // notebook não reproduzem graves. Não há trecho que se repita, então não há "loop" perceptível.
-  const CHORDS = [
-    [220.0, 293.66, 369.99, 554.37],   // Ré maior
-    [246.94, 293.66, 369.99, 587.33],  // Si menor
-    [196.0, 293.66, 392.0, 587.33],    // Sol maior
-    [220.0, 277.18, 329.63, 554.37],   // Lá maior
-  ];
+  // Faixa real de "música de elevador" (CC0, ver README), em loop sem corte: o fim já foi
+  // misturado com o começo no arquivo. Só é baixada no primeiro clique, então não atrasa a abertura.
+  const MUSIC_URL = "audio/elevator.ogg";
   let musicBus = null;
-  let voices = [];
-  let chordTimer = null;
-  let chordIndex = 0;
+  let musicBuffer = null;       // faixa já decodificada
+  let musicSource = null;       // fonte tocando agora
+  let musicLoading = false;
   let musicOn = false;
 
-  function setChord() {
-    const chord = CHORDS[chordIndex];
-    voices.forEach((o, i) => o.frequency.setTargetAtTime(chord[i], ctx.currentTime, 4));  // desliza em ~10 s
+  /** Baixa e decodifica a faixa (uma vez só); depois liga a música se ainda for para tocar. */
+  function loadMusic() {
+    if (musicBuffer || musicLoading) return;
+    musicLoading = true;
+    fetch(MUSIC_URL)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .then(data => new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail)))
+      .then(buf => { musicBuffer = buf; musicLoading = false; if (musicOn) playMusic(); })
+      .catch(() => { musicLoading = false; });   // sem a faixa o jogo segue normal, só sem música
   }
 
-  function nextChord() {
-    let n;
-    do { n = Math.floor(Math.random() * CHORDS.length); } while (n === chordIndex);
-    chordIndex = n;
-    setChord();
-    chordTimer = setTimeout(nextChord, 18000 + Math.random() * 12000);
-  }
-
-  function buildMusic(c) {
-    musicBus = c.createGain();
-    musicBus.gain.value = 0;
-    const soft = c.createBiquadFilter();        // corta os agudos: som mais "fofo"
-    soft.type = "lowpass";
-    soft.frequency.value = 1800;
-    musicBus.connect(soft).connect(master);
-    // Ondulação lenta do volume (um "respirar" a cada ~12 s), sem nunca chegar ao silêncio
-    const swell = c.createGain();
-    swell.gain.value = 1;
-    const lfo = c.createOscillator();
-    const lfoDepth = c.createGain();
-    lfo.frequency.value = 0.08;
-    lfoDepth.gain.value = 0.25;
-    lfo.connect(lfoDepth).connect(swell.gain);
-    lfo.start();
-    swell.connect(musicBus);
-    CHORDS[0].forEach((f, i) => {
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = "sine";
-      o.frequency.value = f;
-      o.detune.value = (i % 2 ? 5 : -5);
-      g.gain.value = 0.25;                      // 4 vozes somam ~1,0
-      o.connect(g).connect(swell);
-      o.start();
-      voices.push(o);
-    });
+  function playMusic() {
+    if (!musicBuffer || musicSource) return;
+    const c = ctx;
+    musicSource = c.createBufferSource();
+    musicSource.buffer = musicBuffer;
+    musicSource.loop = true;
+    musicSource.connect(musicBus);
+    musicSource.start();
+    musicBus.gain.cancelScheduledValues(c.currentTime);
+    musicBus.gain.setValueAtTime(0, c.currentTime);
+    musicBus.gain.linearRampToValueAtTime(MUSIC_VOLUME, c.currentTime + 4);   // entra devagar
   }
 
   function startMusic() {
     if (!enabled) return;
     const c = ensureContext();
     if (!c) return;
-    if (!musicBus) buildMusic(c);
-    if (!musicOn) {
-      musicOn = true;
-      chordTimer = setTimeout(nextChord, 18000 + Math.random() * 12000);
+    if (!musicBus) {
+      musicBus = c.createGain();
+      musicBus.gain.value = 0;
+      musicBus.connect(master);
     }
-    musicBus.gain.cancelScheduledValues(c.currentTime);
-    musicBus.gain.setValueAtTime(musicBus.gain.value, c.currentTime);
-    musicBus.gain.linearRampToValueAtTime(MUSIC_VOLUME, c.currentTime + 4);   // entra devagar
+    musicOn = true;
+    if (musicBuffer) playMusic(); else loadMusic();
   }
 
   function stopMusic() {
     musicOn = false;
-    if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
-    if (ctx && musicBus) {
+    if (ctx && musicBus && musicSource) {
+      const src = musicSource;
+      musicSource = null;
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
       musicBus.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+      src.stop(ctx.currentTime + 0.35);
     }
   }
 
   // O navegador só libera o áudio depois de um gesto: tenta em todo clique/toque até funcionar
-  // (captura = antes de qualquer outro tratador, caso algum deles pare o evento).
   for (const ev of ["pointerdown", "mousedown", "click", "keydown"]) {
-    document.addEventListener(ev, () => { if (enabled && !(ctx && ctx.state === "running" && musicOn)) startMusic(); }, true);
+    document.addEventListener(ev, () => { if (enabled && !musicOn) startMusic(); else if (ctx && ctx.state === "suspended") ctx.resume(); }, true);
   }
 
   /** Toca o som de uma jogada ("move" ou "capture"), se o som estiver ligado. */
@@ -187,13 +161,12 @@ const Sound = (() => {
   }
 
   /** Para conferir a versão e o estado do áudio: no Console do navegador, digite Sound.status() */
-  const VERSION = "áudio v3 (acorde contínuo)";
+  const VERSION = "áudio v4 (elevador)";
   function status() {
-    return { versao: VERSION, som: enabled, contexto: ctx ? ctx.state : "ainda não criado", musica: musicOn, volumeMusica: musicBus ? musicBus.gain.value : 0 };
+    return { versao: VERSION, som: enabled, contexto: ctx ? ctx.state : "ainda não criado", musica: musicOn, volumeMusica: musicBus ? musicBus.gain.value : 0, faixaCarregada: !!musicBuffer };
   }
   // A versão aparece no título da aba do navegador (sem mexer na tela do jogo)
   document.title = document.title.replace(/ · .*$/, "") + " · " + VERSION;
-  // Se o navegador suspender o áudio (ex.: aba em segundo plano), o próximo clique retoma a música
   setInterval(() => { if (enabled && musicOn && ctx && ctx.state === "suspended") ctx.resume(); }, 2000);
 
   return { play, toggle, isEnabled, build, status, VOLUME };
