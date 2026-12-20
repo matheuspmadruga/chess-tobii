@@ -11,7 +11,7 @@
 - **Objetivo:** um jogo de xadrez contra o computador que meu pai consiga jogar **sozinho, sem ajuda e sem se cansar**, com todos os controles feitos pelo olhar.
 - **Princípio central:** cada decisão de design deve reduzir esforço visual, erros de seleção e cansaço. Se houver dúvida entre "mais recursos" e "mais simples", vence o mais simples.
 
-### Configuração do computador do meu pai (Fase 0 concluída)
+### Configuração do computador do meu pai (Fase 0 concluída em 20/12/2026, confirmada com fotos)
 
 | Item | Valor |
 |---|---|
@@ -19,11 +19,12 @@
 | Driver | Tobii Experience |
 | Software de controle | **Controle por olhar do Windows 11** (launchpad + teclado do Windows). OptiKey instalado, pouco usado |
 | Como o clique acontece | Pelo **launchpad**, que fica no **topo da tela**: ele fixa o olhar no botão de clique esquerdo e depois no alvo. O cursor do mouse **não** acompanha o olhar fora dessas ações |
-| Posição do launchpad | Topo da tela, sobrepondo o conteúdo das janelas (ocupa cerca de 15 a 20% da altura) |
+| Posição do launchpad | Topo da tela, sobrepondo o conteúdo das janelas (ocupa cerca de 20% da altura, confirmado com fotos) |
+| Clique | 2 fixações: ícone de clique esquerdo no launchpad + alvo (espera o círculo de permanência). O "mouse preciso" do launchpad **não** deve ser necessário: tudo funciona só com o clique esquerdo simples |
 | Sistema operacional | Windows 11 |
 | Tela | 15", 1920×1200 (16:10), **escala 200%** → o navegador enxerga ~960×600 px CSS |
 | Distância dos olhos à tela | 50 a 70 cm |
-| Nível de xadrez | Iniciante |
+| Nível de xadrez | Iniciante (não usa OptiKey no dia a dia) |
 | Tempo de permanência geral | **895 ms** (digitação: 550 ms) |
 | Outros ajustes do Controle por olhar | Cursor de foco: desligado · Recursos avançados do mouse: ligado · Suavização: 5 · Retardo: 0,1 |
 
@@ -161,21 +162,23 @@ O Claude atua como **coordenador técnico e de produto**:
 - **Motor do computador:** `stockfish.js` (WebAssembly) em **Web Worker**, para a tela não travar enquanto o computador pensa. Os níveis são definidos por "Skill Level" e tempo/profundidade de busca.
 - **Persistência:** `localStorage` (partida em andamento em FEN/PGN + ajustes).
 - **Sem dependência de internet:** bibliotecas baixadas dentro da pasta do projeto.
+- **Idioma:** toda a interface (textos, botões, status, nomes das peças: Rei, Dama, Torre, Bispo, Cavalo, Peão) em **português do Brasil**. O código (arquivos, variáveis, funções) pode ser em inglês; comentários e README em português.
 - **Estrutura:**
   ```
-  xadrez-tobii/
+  chess-tobii/
   ├── index.html
-  ├── css/estilo.css
+  ├── css/style.css
   ├── js/app.js          (telas e fluxo)
-  ├── js/tabuleiro.js    (desenho e seleção)
-  ├── js/olhar.js        (dwell interno, bloqueio de repetição)
-  ├── js/motor.js        (comunicação com o Stockfish)
-  ├── js/armazenamento.js
+  ├── js/board.js        (desenho do tabuleiro)
+  ├── js/gaze.js         (bloqueio de repetição; dwell interno na Fase 3)
+  ├── js/engine.js       (comunicação com o Stockfish, Fase 2)
+  ├── js/storage.js      (localStorage, Fase 4)
   ├── lib/               (chess.js, stockfish)
   ├── pecas/             (SVGs)
-  ├── iniciar-xadrez.bat (abre o Edge/Chrome em modo quiosque)
+  ├── iniciar-xadrez.bat (abre o Edge/Chrome em modo quiosque, Fase 6)
   └── README.md
   ```
+- **Scripts comuns, sem módulos ES:** o app abre por `file://`, onde `<script type="module">` é bloqueado pelo Chrome/Edge. Por isso o `lib/chess.js` é a build ESM do chess.js empacotada como script comum (expõe `window.Chess`).
 - **Versionamento:** repositório no GitHub, com um commit por fase.
 
 ---
@@ -240,3 +243,11 @@ Anotar: data, nível jogado, erros de seleção observados e o que ele comentou.
 | 20/12/2026 | Faixa livre no topo para o launchpad e medidas em `vh`/`vmin` | O launchpad sobrepõe o topo da tela; escala do Windows em 200% |
 | 20/12/2026 | Modo B passa a ser investigação na Fase 3 | No navegador o cursor não acompanha o olhar |
 | 20/12/2026 | Incluir nível "Aprendendo" abaixo do Fácil (Fase 2) | Ele é iniciante |
+| 20/12/2026 | Fase 0 concluída e registrada na seção 1 | Dados confirmados com fotos do computador dele |
+| 20/12/2026 | Interface em português do Brasil; código, arquivos e variáveis em inglês; comentários e README em português | Usuário final fala português; Matheus prefere código em inglês |
+| 20/12/2026 | Tudo deve funcionar só com o clique esquerdo simples (sem "mouse preciso") | Confirmado na Fase 0 |
+| 20/12/2026 | Fase 1: casas do tabuleiro encostadas (sem os 24 px da regra 2), mitigado com: só reagem casas usáveis, casa de ~2 cm e peça/destino bem marcados | Num tabuleiro as casas são adjacentes por natureza |
+| 20/12/2026 | Fase 1: peça sem lance legal e peças do adversário ficam desativadas (`disabled`) | Regra 4 (toque de Midas) |
+| 20/12/2026 | Fase 1: botão "Nova partida" aparece só no fim da partida; promoção provisória sempre para Dama | Confirmação de Nova partida no meio do jogo e escolha de promoção ficam para a Fase 4 |
+| 20/12/2026 | `lib/chess.js` empacotado como script comum | `file://` bloqueia módulos ES |
+| 20/12/2026 | Peças: conjunto cburnett (GPLv2+) do Lichess, recolorido com a paleta da seção 5 | SVG aberto, contorno bom nos dois tons de casa |

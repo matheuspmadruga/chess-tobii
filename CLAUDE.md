@@ -4,6 +4,7 @@ Antes de qualquer tarefa, leia o arquivo CONTEXTO.md inteiro. Ele é a fonte da 
 
 Regras rápidas:
 - Responda em português do Brasil.
+- Idioma: toda a interface (textos, botões, status, nomes das peças) em português do Brasil. Código (arquivos, variáveis, funções) em inglês. Comentários no código e README em português.
 - Trabalhe só na fase pedida; apresente o plano antes de escrever código.
 - Entregue arquivos completos, com comentários em português nas partes importantes.
 - Respeite as seções 4, 5 e 6 do CONTEXTO.md (controle pelo olhar, paleta, layout).
