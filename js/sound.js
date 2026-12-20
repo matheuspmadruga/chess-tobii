@@ -1,11 +1,17 @@
 /* sound.js — sons das jogadas, gerados na hora pelo navegador (Web Audio).
    Não há arquivos de áudio: o app continua leve e offline.
 
-   VOLUME: o Windows dele fica no máximo, então o app toca em 50% do volume completo
-   (ganho 0,5 no controle geral). Para mudar, edite VOLUME abaixo.
-   O som é curto e grave, tipo "toc" de madeira, para não assustar nem cansar. */
+   VOLUME: o Windows dele fica no máximo, então o app toca em 35% do volume completo
+   (ganho 0,35 no controle geral). Para mudar, edite VOLUME abaixo.
+   O som é curto e grave, tipo "toc" de madeira, para não assustar nem cansar.
+
+   MÚSICA: ambiente calmo gerado por código (sem arquivo de áudio, então não pesa na abertura).
+   Notas suaves de uma escala pentatônica, em momentos e alturas sorteados: não existe
+   trecho que se repete, então não há "loop" perceptível. Volume em MUSIC_VOLUME.
+   O botão Som/Mudo liga e desliga jogadas e música juntos. */
 const Sound = (() => {
-  const VOLUME = 0.5;            // 50% do volume completo
+  const VOLUME = 0.35;           // 35% do volume completo (era 50%)
+  const MUSIC_VOLUME = 0.3;      // música de fundo, bem abaixo dos "tocs" (fração do VOLUME)
   const STORAGE_KEY = "xadrez.sound";
 
   let ctx = null;
@@ -41,7 +47,7 @@ const Sound = (() => {
    */
   function build(c, dest, kind, t0) {
     const capture = kind === "capture";
-    const peak = capture ? 0.7 : 0.6;          // antes do controle geral de 50%
+    const peak = capture ? 0.7 : 0.6;          // antes do controle geral
     const freq = capture ? 130 : 190;
     const dur = capture ? 0.16 : 0.11;
 
@@ -74,6 +80,74 @@ const Sound = (() => {
     src.start(t0);
   }
 
+  // ---------- Música de fundo ----------
+  // Ré maior pentatônica (D, E, F#, A, B): qualquer combinação soa agradável, sem tensão.
+  const SCALE = [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440.0];
+  let musicBus = null;
+  let musicTimer = null;
+  let nextNoteAt = 0;
+
+  /** Uma nota longa e suave (entra devagar, some devagar), com uma voz levemente desafinada. */
+  function pad(c, freq, t0, dur, peak) {
+    for (const detune of [-4, 4]) {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "sine";
+      o.frequency.value = freq;
+      o.detune.value = detune;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.4);
+      g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(musicBus);
+      o.start(t0);
+      o.stop(t0 + dur + 0.05);
+    }
+  }
+
+  /** Agenda as próximas notas (olhando 6 s à frente), em intervalos sorteados de 3 a 7 s. */
+  function scheduleMusic() {
+    const c = ctx;
+    if (!c || !musicBus) return;
+    if (nextNoteAt < c.currentTime) nextNoteAt = c.currentTime + 0.5;
+    while (nextNoteAt < c.currentTime + 6) {
+      const freq = SCALE[Math.floor(Math.random() * SCALE.length)];
+      pad(c, freq, nextNoteAt, 9 + Math.random() * 4, 0.09);
+      if (Math.random() < 0.3) pad(c, freq / 2, nextNoteAt, 12, 0.07);   // às vezes, uma nota grave junto
+      nextNoteAt += 3 + Math.random() * 4;
+    }
+  }
+
+  function startMusic() {
+    if (!enabled || musicTimer) return;
+    const c = ensureContext();
+    if (!c) return;
+    if (!musicBus) {
+      musicBus = c.createGain();
+      const soft = c.createBiquadFilter();      // corta os agudos: som mais "fofo"
+      soft.type = "lowpass";
+      soft.frequency.value = 900;
+      musicBus.connect(soft).connect(master);
+    }
+    musicBus.gain.cancelScheduledValues(c.currentTime);
+    musicBus.gain.setValueAtTime(musicBus.gain.value, c.currentTime);
+    musicBus.gain.linearRampToValueAtTime(MUSIC_VOLUME, c.currentTime + 3);   // entra devagar
+    scheduleMusic();
+    musicTimer = setInterval(scheduleMusic, 1000);
+  }
+
+  function stopMusic() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    if (ctx && musicBus) {
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
+      musicBus.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+    }
+    nextNoteAt = 0;
+  }
+
+  // O navegador só libera áudio depois de um clique: a música começa no primeiro clique dele.
+  document.addEventListener("click", () => startMusic());
+
   /** Toca o som de uma jogada ("move" ou "capture"), se o som estiver ligado. */
   function play(kind) {
     if (!enabled) return;
@@ -87,7 +161,7 @@ const Sound = (() => {
   function toggle() {
     enabled = !enabled;
     try { localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off"); } catch (e) { /* sem armazenamento: vale só nesta sessão */ }
-    if (enabled) play("move");
+    if (enabled) { startMusic(); play("move"); } else stopMusic();
     return enabled;
   }
 
