@@ -84,5 +84,7 @@ img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, íco
   - `jazz.ogg`: "Jazz Take 2", de Pro Sensory, https://opengameart.org/content/jazz-slower
   - `taken.ogg`: "Taken Lightly", de Pro Sensory, https://opengameart.org/content/taken-lightly
   - `cafe.ogg`: "Little Cafe" (Coffee House Bump), de OatCog, https://opengameart.org/content/coffee-house-bump
+  - `onestep.ogg`: "One Step at a Time", de Pro Sensory, https://opengameart.org/content/one-step-at-a-time
+  - `ladada.ogg`: "La Da Da Guitar", de Pro Sensory, https://opengameart.org/content/ladada-guitar
 - **Peças Staunty**, de sadsnake1 (conjunto do Lichess, extraído do pacote `cm-chessboard`): **CC BY-NC-SA 4.0**, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Apenas as cores foram trocadas. Uso **não comercial**; se o projeto for distribuído de forma comercial, troque o conjunto (a versão anterior usava "cburnett", GPLv2+, no histórico do Git).
 - **Logotipo** (`img/logo.webp`): cavalo de xadrez, imagem fornecida pelo Matheus (gerada por IA). O `img/logo.ico` fica guardado para o atalho da Fase 6.
