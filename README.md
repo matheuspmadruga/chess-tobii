@@ -57,6 +57,7 @@ img/logo.svg        logotipo e favicon
 
 ## Licenças de terceiros
 
+- **Fonte Nunito** (SIL Open Font License 1.1, via pacote `@fontsource/nunito`), embutida em `fonts/` (licença em `fonts/OFL-Nunito.txt`).
 - **chess.js** 1.4.0, de Jeff Hlywa: BSD-2-Clause (`lib/chess.js-LICENSE.txt`).
 - **Stockfish.js** 19 (build WASM de Nathan Rugg, a partir do Stockfish): GPL-3.0 (`lib/stockfish/Copying.txt`). Fonte: https://github.com/nmrugg/stockfish.js
 - **Peças Staunty**, de sadsnake1 (conjunto do Lichess, extraído do pacote `cm-chessboard`): **CC BY-NC-SA 4.0**, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Apenas as cores foram trocadas. Uso **não comercial**; se o projeto for distribuído de forma comercial, troque o conjunto (a versão anterior usava "cburnett", GPLv2+, no histórico do Git).

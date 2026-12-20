@@ -2,6 +2,12 @@
    Regras: medidas só em vh/vmin/vw (a escala do Windows é 200%), cores frias e foscas,
    sem :hover, sem rolagem, transições curtas (<= 200 ms), nada piscando. */
 
+/* Fonte Nunito (SIL OFL 1.1), embutida localmente: funciona offline, inclusive por file:// */
+@font-face { font-family: "Nunito"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../fonts/nunito-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../fonts/nunito-latin-700-normal.woff2") format("woff2"); }
+
 :root {
   /* ====== AJUSTE AQUI ====== */
   --top-strip: 10vh;            /* faixa livre para o launchpad do Controle por olhar */
@@ -39,13 +45,18 @@ html, body {
   overflow: hidden;              /* sem rolagem, nunca */
   background: var(--bg);
   color: var(--text);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;      /* teste: todos os textos da interface em caixa alta */
+  letter-spacing: 0.03em;         /* caixa alta fica mais legível com um pouco de espaço */
   user-select: none;
   -webkit-user-select: none;
 }
 
 button {
   font: inherit;
+  text-transform: inherit;      /* botões não herdam a caixa alta por padrão */
+  letter-spacing: inherit;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
 }
@@ -256,7 +267,7 @@ img { pointer-events: none; -webkit-user-drag: none; }
 #status-panel {
   height: var(--board);
   min-width: 0;
-  padding: 2.5vh 0.8vw;
+  padding: 2.5vh 0.5vw;
   background: var(--panel);
   border: 0.4vh solid var(--border);
   border-radius: 2vh;
@@ -270,7 +281,7 @@ img { pointer-events: none; -webkit-user-drag: none; }
 #status-alert.alert { color: var(--alert); }   /* âmbar só para o xeque */
 /* Peças comidas: um ícone por tipo, com o número quando há mais de uma */
 #captured { display: flex; flex-direction: column; gap: 0.8vh; pointer-events: none; }
-.cap-label { font-size: 4.7vh; line-height: 1.1; font-weight: 600; white-space: nowrap; }
+.cap-label { font-size: 4.1vh; letter-spacing: 0; line-height: 1.1; font-weight: 600; white-space: nowrap; }
 .cap-list { display: flex; flex-wrap: wrap; gap: 0.8vh 1vh; min-height: 7.6vh; }
 /* Ícone grande com o número ao lado (nunca por cima da peça) */
 .cap-item { display: flex; align-items: center; gap: 0.3vh; }
@@ -282,7 +293,9 @@ img { pointer-events: none; -webkit-user-drag: none; }
 @keyframes cap-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .cap-item.new { animation: none; } }
 
-#status-last  { font-size: 4.8vh; line-height: 1.2; margin-top: auto; }
+#status-last  { font-size: 4.7vh; line-height: 1.15; margin-top: auto; }
+#status-last .last-label { display: block; font-size: 4.7vh; letter-spacing: 0; opacity: 0.8; margin-bottom: 0.5vh; }   /* "ÚLTIMO LANCE:" numa linha, o lance embaixo */
+#status-last .last-move  { display: block; font-weight: 700; }
 
 /* ---------- Controles (direita) ---------- */
 #controls {
@@ -306,6 +319,7 @@ img { pointer-events: none; -webkit-user-drag: none; }
   border-radius: 2.5vh;
   font-size: 6vh;
   font-weight: 600;
+  letter-spacing: 0;
 }
 .control-button svg { width: 10vh; height: 10vh; }
 /* Botão de som: o menos usado, mas ainda >= 140 px (24vh = 144 px em 960×600) */
