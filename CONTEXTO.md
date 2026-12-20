@@ -84,14 +84,17 @@ O Claude atua como **coordenador técnico e de produto**:
 
 ### Modos de clique
 
-- **Modo A (atual, Fases 1 e 2): clique pelo Controle por olhar do Windows.** O app só responde a `click`. Cada clique custa **duas fixações** (botão de clique no launchpad + alvo), então cada jogada custa quatro. O app precisa:
+- **Modo A (Fases 1 e 2; insuficiente): clique pelo Controle por olhar do Windows.** O app só responde a `click`. Cada clique custa **duas fixações** (botão de clique no launchpad + alvo), então cada jogada custa cerca de **quatro**, com muita precisão. **Teste com meu pai (20/12/2026): cansativo demais, ele não consegue jogar assim.** Fica só como reserva. Quando ainda for usado, o app precisa:
   - deixar uma **faixa livre no topo** para o launchpad, sem nada clicável embaixo dela (altura configurável em `--top-strip`; padrão atual 10% da tela, ver Registro de decisões);
   - reduzir ao máximo o número de cliques por jogada e por tela.
-- **Modo B (a investigar na Fase 3): o app recebe o olhar diretamente.** Com o Controle por olhar, o cursor do mouse não acompanha o olhar, então uma página no navegador **não sabe para onde ele olha** e o dwell por `pointerenter` não funciona. Caminhos a avaliar:
-  1. API de olhar do próprio Windows (`Windows.Devices.Input.Preview`), usada por apps Windows nativos;
-  2. um pequeno programa local que lê o olhar e envia a posição para a página (ex.: WebSocket);
-  3. alguma configuração do OptiKey ou do Tobii que faça o cursor seguir o olhar.
-  - Se o Modo B for viável: anel de progresso no alvo, tempo padrão igual ao dele (**~0,9 s**), ajustável de 0,6 a 2,5 s, e o Controle por olhar **pausado** durante o jogo.
+- **Modo B (NOVA PRIORIDADE, antecipada da Fase 3): o app lê o olhar diretamente.** O software da Tobii **não faz o cursor seguir o olhar** no computador dele (o **Precision Gaze Mouse está descartado**); ele depende só do Controle por olhar do Windows. Uma página no navegador **não sabe para onde ele olha**, então o dwell por `pointerenter` não funciona. Caminho escolhido:
+  1. **App Windows em C#** que usa a API de olhar do próprio Windows (`Windows.Devices.Input.Preview`, `GazeInputSourcePreview`, capability `gazeInput`), a mesma do Controle por olhar. Primeiro uma **prova de conceito** mínima (círculo que segue o olhar e um botão grande acionado em ~0,9 s com anel de progresso), compilada e testada no notebook dele;
+  2. se a prova funcionar, migrar o jogo para esse app, de preferência **reaproveitando o HTML/JS atual** dentro do app (WebView2), com:
+     - **seleção por permanência dentro do jogo: 2 fixações por jogada** (peça e destino), tempo padrão ~**0,9 s**, ajustável de 0,6 a 2,5 s, anel de progresso no alvo;
+     - **"imã" do olhar** para a casa mais próxima (tolera o tremor e a imprecisão do rastreador);
+     - o jogo **pausa e retoma o Controle por olhar** ao abrir/fechar, ou, se não for possível, mostra **instruções claras** para ele pausar (lembrando que o launchpad não pode ser pausado por ele sozinho).
+  3. **Plano B:** Tobii Game Integration API (C#), se a API do Windows não funcionar.
+  - Os outros caminhos (programa local enviando o olhar por WebSocket, OptiKey) ficam descartados por enquanto.
 - Os dois modos **nunca** podem estar ativos ao mesmo tempo (evita clique duplo).
 
 ---
@@ -187,7 +190,7 @@ O Claude atua como **coordenador técnico e de produto**:
 | **0. Levantamento** | Tabela da seção 1 preenchida | Conversa com meu pai e testes do Tobii atual |
 | **1. Tabuleiro jogável** | Tabuleiro + seleção em 2 passos + regras, humano contra humano | Ele move peças sem erro de seleção |
 | **2. Computador** | Stockfish com 3 níveis + status "pensando" (+ Desfazer, antecipado) | Partida completa contra o computador |
-| **3. Olhar direto** | Investigar o Modo B (seção 4); se viável, implementar dwell interno com anel de progresso | Comparar Modo A × Modo B com ele |
+| **3. Olhar direto (PRIORIDADE, antecipada)** | (a) Prova de conceito em C# com a API de olhar do Windows: círculo seguindo o olhar + botão com dwell de ~0,9 s e anel de progresso; instruções para compilar e rodar no notebook dele. (b) Se funcionar, migrar o jogo para o app (reaproveitando o HTML/JS) com dwell interno (2 fixações por jogada), imã para a casa mais próxima e pausa/retomada do Controle por olhar. Plano B: Tobii Game Integration | Ele joga uma partida só com o olhar, sem o launchpad |
 | **4. Telas e fluxo** | Início, menu, promoção, fim de jogo, confirmações, salvamento | Fechar e reabrir no meio da partida |
 | **5. Teste real e ajustes** | Ajustes finos de tamanho, cores e tempo com base no uso dele | Checklist da seção 9 |
 | **6. Empacotamento** | Atalho na área de trabalho em modo quiosque + README + GitHub | Abrir com um clique pelo olhar |
@@ -268,3 +271,6 @@ Anotar: data, nível jogado, erros de seleção observados e o que ele comentou.
 | 20/12/2026 | Teste de tipografia: fonte Nunito (OFL, embutida em `fonts/`, funciona offline) e todos os textos em caixa alta via `text-transform: uppercase` (letter-spacing 0,03em). Último lance em duas linhas: "ÚLTIMO LANCE:" e "CAVALO PRETO → F6" | Pedido do Matheus; testado em 960×600. Exceção: o rótulo "Computador" das peças comidas ficou em 4,1vh (~25 px), abaixo dos 28 px, para caber na coluna estreita. Para voltar à caixa normal, remover o `text-transform` do `body` |
 | 20/12/2026 | Áudio: `MUSIC_VOLUME` de 20% para 30% (pico ~0,09; "tocs" ~0,2) e a versão do áudio aparece no título da aba ("Xadrez · áudio v3"); no Console, `Sound.status()` mostra se a música está ligada e se o áudio do navegador está "running" | Matheus relatou música inaudível; testado só em Chromium (música inicia com o clique no nível). Se o título da aba não mostrar "áudio v3", ele está rodando uma pasta antiga |
 | 20/12/2026 | Música de fundo trocada: o acorde sintetizado saiu e entrou uma faixa real de "música de elevador" (Pro Sensory, **CC0**, OpenGameArt) em `audio/elevator.ogg` (mono, ~740 KB, ~93 s, fim misturado ao começo para o loop não ter corte), baixada só no primeiro clique. `MUSIC_VOLUME` = 12%: pico medido ~0,03 contra ~0,22 dos "tocs" (cerca de 7× mais baixa). O botão Som/Mudo controla tudo. Título da aba mostra "áudio v4 (elevador)" e `Sound.status()` mostra se a faixa carregou | Matheus achou o acorde alto e irritante e pediu algo de elevador, sempre mais baixo que o som das peças. Se ainda incomodar, baixar `MUSIC_VOLUME` em `js/sound.js` |
+| 20/12/2026 | Teste com meu pai: o Modo A (2 fixações por clique, ~4 por jogada, com muita precisão) é cansativo demais e ele não consegue jogar assim | Resultado do teste real |
+| 20/12/2026 | Precision Gaze Mouse descartado | O software da Tobii não faz o cursor seguir o olhar no computador dele; ele depende só do Controle por olhar do Windows |
+| 20/12/2026 | Modo B vira a prioridade e a Fase 3 é antecipada: app C# com a API de olhar do Windows (`GazeInputSourcePreview`, capability `gazeInput`), prova de conceito primeiro; depois migração do jogo (HTML/JS dentro do app) com dwell interno de 2 fixações por jogada, imã do olhar para a casa mais próxima e pausa/retomada do Controle por olhar (ou instruções para ele pausar). Plano B: Tobii Game Integration API | Única saída para reduzir o esforço dele; o Modo A fica como reserva |
