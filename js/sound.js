@@ -5,13 +5,13 @@
    (ganho 0,35 no controle geral). Para mudar, edite VOLUME abaixo.
    O som é curto e grave, tipo "toc" de madeira, para não assustar nem cansar.
 
-   MÚSICA: ambiente calmo gerado por código (sem arquivo de áudio, então não pesa na abertura).
-   Notas suaves de uma escala pentatônica, em momentos e alturas sorteados: não existe
-   trecho que se repete, então não há "loop" perceptível. Volume em MUSIC_VOLUME.
+   MÚSICA: ambiente contínuo e calmo gerado por código (sem arquivo de áudio, então não pesa
+   na abertura): um acorde suave que muda devagar, em ordem sorteada, sem "loop" perceptível.
+   Volume em MUSIC_VOLUME.
    O botão Som/Mudo liga e desliga jogadas e música juntos. */
 const Sound = (() => {
   const VOLUME = 0.35;           // 35% do volume completo (era 50%)
-  const MUSIC_VOLUME = 0.3;      // música de fundo, bem abaixo dos "tocs" (fração do VOLUME)
+  const MUSIC_VOLUME = 0.2;      // música de fundo: bem abaixo dos "tocs", mas audível (fração do VOLUME)
   const STORAGE_KEY = "xadrez.sound";
 
   let ctx = null;
@@ -81,72 +81,93 @@ const Sound = (() => {
   }
 
   // ---------- Música de fundo ----------
-  // Ré maior pentatônica (D, E, F#, A, B): qualquer combinação soa agradável, sem tensão.
-  const SCALE = [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440.0];
+  // Contínua: um acorde suave que nunca para e muda devagar (a cada 18–30 s, em ordem sorteada),
+  // com leve ondulação de volume. Fica em notas médias (220–660 Hz) porque as caixinhas do
+  // notebook não reproduzem graves. Não há trecho que se repita, então não há "loop" perceptível.
+  const CHORDS = [
+    [220.0, 293.66, 369.99, 554.37],   // Ré maior
+    [246.94, 293.66, 369.99, 587.33],  // Si menor
+    [196.0, 293.66, 392.0, 587.33],    // Sol maior
+    [220.0, 277.18, 329.63, 554.37],   // Lá maior
+  ];
   let musicBus = null;
-  let musicTimer = null;
-  let nextNoteAt = 0;
+  let voices = [];
+  let chordTimer = null;
+  let chordIndex = 0;
+  let musicOn = false;
 
-  /** Uma nota longa e suave (entra devagar, some devagar), com uma voz levemente desafinada. */
-  function pad(c, freq, t0, dur, peak) {
-    for (const detune of [-4, 4]) {
+  function setChord() {
+    const chord = CHORDS[chordIndex];
+    voices.forEach((o, i) => o.frequency.setTargetAtTime(chord[i], ctx.currentTime, 4));  // desliza em ~10 s
+  }
+
+  function nextChord() {
+    let n;
+    do { n = Math.floor(Math.random() * CHORDS.length); } while (n === chordIndex);
+    chordIndex = n;
+    setChord();
+    chordTimer = setTimeout(nextChord, 18000 + Math.random() * 12000);
+  }
+
+  function buildMusic(c) {
+    musicBus = c.createGain();
+    musicBus.gain.value = 0;
+    const soft = c.createBiquadFilter();        // corta os agudos: som mais "fofo"
+    soft.type = "lowpass";
+    soft.frequency.value = 1800;
+    musicBus.connect(soft).connect(master);
+    // Ondulação lenta do volume (um "respirar" a cada ~12 s), sem nunca chegar ao silêncio
+    const swell = c.createGain();
+    swell.gain.value = 1;
+    const lfo = c.createOscillator();
+    const lfoDepth = c.createGain();
+    lfo.frequency.value = 0.08;
+    lfoDepth.gain.value = 0.25;
+    lfo.connect(lfoDepth).connect(swell.gain);
+    lfo.start();
+    swell.connect(musicBus);
+    CHORDS[0].forEach((f, i) => {
       const o = c.createOscillator();
       const g = c.createGain();
       o.type = "sine";
-      o.frequency.value = freq;
-      o.detune.value = detune;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.4);
-      g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(musicBus);
-      o.start(t0);
-      o.stop(t0 + dur + 0.05);
-    }
-  }
-
-  /** Agenda as próximas notas (olhando 6 s à frente), em intervalos sorteados de 3 a 7 s. */
-  function scheduleMusic() {
-    const c = ctx;
-    if (!c || !musicBus) return;
-    if (nextNoteAt < c.currentTime) nextNoteAt = c.currentTime + 0.5;
-    while (nextNoteAt < c.currentTime + 6) {
-      const freq = SCALE[Math.floor(Math.random() * SCALE.length)];
-      pad(c, freq, nextNoteAt, 9 + Math.random() * 4, 0.09);
-      if (Math.random() < 0.3) pad(c, freq / 2, nextNoteAt, 12, 0.07);   // às vezes, uma nota grave junto
-      nextNoteAt += 3 + Math.random() * 4;
-    }
+      o.frequency.value = f;
+      o.detune.value = (i % 2 ? 5 : -5);
+      g.gain.value = 0.25;                      // 4 vozes somam ~1,0
+      o.connect(g).connect(swell);
+      o.start();
+      voices.push(o);
+    });
   }
 
   function startMusic() {
-    if (!enabled || musicTimer) return;
+    if (!enabled) return;
     const c = ensureContext();
     if (!c) return;
-    if (!musicBus) {
-      musicBus = c.createGain();
-      const soft = c.createBiquadFilter();      // corta os agudos: som mais "fofo"
-      soft.type = "lowpass";
-      soft.frequency.value = 900;
-      musicBus.connect(soft).connect(master);
+    if (!musicBus) buildMusic(c);
+    if (!musicOn) {
+      musicOn = true;
+      chordTimer = setTimeout(nextChord, 18000 + Math.random() * 12000);
     }
     musicBus.gain.cancelScheduledValues(c.currentTime);
     musicBus.gain.setValueAtTime(musicBus.gain.value, c.currentTime);
-    musicBus.gain.linearRampToValueAtTime(MUSIC_VOLUME, c.currentTime + 3);   // entra devagar
-    scheduleMusic();
-    musicTimer = setInterval(scheduleMusic, 1000);
+    musicBus.gain.linearRampToValueAtTime(MUSIC_VOLUME, c.currentTime + 4);   // entra devagar
   }
 
   function stopMusic() {
-    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    musicOn = false;
+    if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
     if (ctx && musicBus) {
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
       musicBus.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
     }
-    nextNoteAt = 0;
   }
 
-  // O navegador só libera áudio depois de um clique: a música começa no primeiro clique dele.
-  document.addEventListener("click", () => startMusic());
+  // O navegador só libera o áudio depois de um gesto: tenta em todo clique/toque até funcionar
+  // (captura = antes de qualquer outro tratador, caso algum deles pare o evento).
+  for (const ev of ["pointerdown", "mousedown", "click", "keydown"]) {
+    document.addEventListener(ev, () => { if (enabled && !(ctx && ctx.state === "running" && musicOn)) startMusic(); }, true);
+  }
 
   /** Toca o som de uma jogada ("move" ou "capture"), se o som estiver ligado. */
   function play(kind) {
