@@ -140,14 +140,15 @@ p, h1 { margin: 0; }
 .big-button.secondary { background: var(--bg); flex-basis: 18vw; }
 .big-button svg { width: 14vh; height: 14vh; }
 .big-button[hidden] { display: none; }
-/* Com partida em andamento: níveis em uma fila e "Voltar ao jogo" numa fila embaixo
-   (assim a fonte continua >= 36 px e todos os botões >= 140 px) */
-.menu-buttons { flex-wrap: wrap; align-content: center; }
-.menu-buttons:has(#button-back:not([hidden])) { height: 62vh; }
-.menu-buttons:has(#button-back:not([hidden])) .big-button { height: 32vh; }
-.menu-buttons:has(#button-back:not([hidden])) .big-button img { width: 15vh; height: 15vh; }
-#button-back { flex: 0 0 60vw; height: 24vh !important; flex-direction: row; gap: 2vw; }
-#button-back svg { width: 10vh; height: 10vh; }
+/* Duas filas: níveis em cima; "Voltar ao jogo" (só com partida) e "Sair" embaixo
+   (assim a fonte continua grande e os botões ficam separados) */
+.menu-buttons { flex-wrap: wrap; align-content: center; height: 62vh; }
+.menu-buttons .big-button { height: 32vh; }
+.menu-buttons .big-button img { width: 15vh; height: 15vh; }
+#button-back, #button-exit { height: 24vh !important; flex-direction: row; gap: 2vw; }
+#button-back { flex: 0 0 40vw; }
+#button-exit { flex: 0 0 24vw; }
+#button-back svg, #button-exit svg { width: 10vh; height: 10vh; }
 
 /* ---------- Confirmação (Sim e Não em lados opostos) ---------- */
 #screen-confirm {
@@ -307,7 +308,7 @@ img { pointer-events: none; -webkit-user-drag: none; }
   gap: 4vh;
 }
 .control-button {
-  height: 28vh;                 /* 3 botões: 28 + 24 + 28 + 2 lacunas de 4vh = 88vh */
+  height: 26vh;                 /* Desfazer 26 + fila Som/Sair 20 + Menu 26 + 2 lacunas de 4vh = 80vh */
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -322,9 +323,12 @@ img { pointer-events: none; -webkit-user-drag: none; }
   letter-spacing: 0;
 }
 .control-button svg { width: 10vh; height: 10vh; }
-/* Botão de som: o menos usado, mas ainda >= 140 px (24vh = 144 px em 960×600) */
-.control-button.small { height: 24vh; gap: 0.5vh; }
-.control-button.small svg { width: 8vh; height: 8vh; }
+/* Som e Menu: os menos usados; 20vh = 120 px de altura e ~83 px de largura em 960×600 (abaixo dos 140 px; ver Registro de decisões) */
+.control-button.small { height: 20vh; gap: 0.5vh; font-size: 4.6vh; }
+.control-button.small svg { width: 7vh; height: 7vh; }
+/* Som e Menu lado a lado, bem separados */
+.control-row { display: flex; gap: 3vw; }
+.control-row .control-button { flex: 1 1 0; min-width: 0; width: auto; }
 /* Estado do som por forma (ondas = ligado, X = mudo) e não só por cor */
 #button-sound .muted { display: none; }
 #button-sound.off .waves { display: none; }

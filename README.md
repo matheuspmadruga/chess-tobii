@@ -30,14 +30,29 @@ Para mudar, edite `LEVELS` em `js/engine.js`.
 
 ## Como rodar
 
-O motor roda num Web Worker, que o Chrome/Edge **não permitem** com `file://`. Abra por um servidor local:
+O motor roda num Web Worker, que o Chrome/Edge **não permitem** com `file://`. Por isso o jogo precisa de um servidor local. Há duas formas:
+
+### Opção 1: um clique, sem Python (recomendada, é a do computador do seu pai)
+
+Usa só o que já vem no Windows 11 (PowerShell e Edge). Sem administrador, sem instalar nada.
+
+1. Copie a pasta `chess-tobii` inteira (pelo pen drive) para o computador, por exemplo em `Documentos`.
+2. Na pasta, dê duplo clique em **`criar-atalho.vbs`**. Aparece "Pronto!" e o atalho **Xadrez** (com o cavalo) surge na Área de Trabalho.
+3. Para jogar, dê duplo clique no atalho **Xadrez** (ou em `iniciar-xadrez.vbs`). O jogo abre em janela maximizada (a barra de tarefas e os botões de minimizar e fechar continuam visíveis), sem barra de endereço e sem janela de console.
+4. Para sair, use o botão **Sair** (no menu ou na tela de jogo, com confirmação) ou feche a janela. O servidor se encerra sozinho nos dois casos.
+
+Se mudar a pasta de lugar, rode `criar-atalho.vbs` de novo. Se não abrir, veja o log em `%LOCALAPPDATA%\XadrezTobii\log.txt`.
+
+Como funciona: `iniciar-xadrez.vbs` chama `servidor.ps1` com a janela oculta. O script serve a pasta do jogo em `http://localhost:8765/` (se a porta estiver ocupada, tenta as seguintes), abre o Edge em modo aplicativo maximizado com um perfil próprio (não mexe no Edge normal; o volume e as preferências ficam guardados nesse perfil) e encerra o servidor quando a janela fecha. Sem Edge, usa o Chrome.
+
+### Opção 2: com Python (para desenvolver)
 
 ```
 cd chess-tobii
 python -m http.server 8000
 ```
 
-e acesse `http://localhost:8000` no Edge ou Chrome (F11 para tela cheia). Se abrir o `index.html` direto do disco, aparece um aviso com o botão "Tentar de novo". O atalho de um clique (servidor local + tela cheia) fica para a Fase 6.
+e acesse `http://localhost:8000` no Edge ou Chrome (F11 para tela cheia). Se abrir o `index.html` direto do disco, aparece um aviso com o botão "Tentar de novo".
 
 ## Estrutura
 
@@ -52,7 +67,10 @@ js/gaze.js          bloqueio de 600 ms contra acionamento duplo
 lib/chess.js        regras do xadrez
 lib/stockfish/      Stockfish 19 lite (WASM, thread única)
 pecas/              peças em SVG
-img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, para o atalho da Fase 6)
+iniciar-xadrez.vbs  duplo clique: servidor + jogo em tela cheia (sem console)
+servidor.ps1        servidor local em PowerShell (HttpListener) e abertura do Edge
+criar-atalho.vbs    cria o atalho "Xadrez" na Área de Trabalho com o logo.ico
+img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, ícone do atalho)
 ```
 
 ## Licenças de terceiros
@@ -60,6 +78,13 @@ img/logo.webp       logotipo (512 px); favicon-32/48.png; logo.ico (256 px, para
 - **Fonte Nunito** (SIL Open Font License 1.1, via pacote `@fontsource/nunito`), embutida em `fonts/` (licença em `fonts/OFL-Nunito.txt`).
 - **chess.js** 1.4.0, de Jeff Hlywa: BSD-2-Clause (`lib/chess.js-LICENSE.txt`).
 - **Stockfish.js** 19 (build WASM de Nathan Rugg, a partir do Stockfish): GPL-3.0 (`lib/stockfish/Copying.txt`). Fonte: https://github.com/nmrugg/stockfish.js
-- **Música de fundo "Elevator Music"**, de Pro Sensory (OpenGameArt, https://opengameart.org/content/elevator-music): **CC0** (domínio público). O arquivo `audio/elevator.ogg` é uma versão em mono, comprimida, com o fim misturado ao começo para o loop não ter corte.
+- **Músicas de fundo** (todas **CC0**, domínio público, do OpenGameArt; em `audio/`, versões em mono, comprimidas, com o fim misturado ao começo para o loop não ter corte):
+  - `elevator1.ogg`: "Elevator Music", de Pro Sensory, https://opengameart.org/content/elevator-music
+  - `elevator2.ogg`: "Elevator Music 2", de Pro Sensory, https://opengameart.org/content/elevator-music-2
+  - `jazz.ogg`: "Jazz Take 2", de Pro Sensory, https://opengameart.org/content/jazz-slower
+  - `taken.ogg`: "Taken Lightly", de Pro Sensory, https://opengameart.org/content/taken-lightly
+  - `cafe.ogg`: "Little Cafe" (Coffee House Bump), de OatCog, https://opengameart.org/content/coffee-house-bump
+  - `onestep.ogg`: "One Step at a Time", de Pro Sensory, https://opengameart.org/content/one-step-at-a-time
+  - `ladada.ogg`: "La Da Da Guitar", de Pro Sensory, https://opengameart.org/content/ladada-guitar
 - **Peças Staunty**, de sadsnake1 (conjunto do Lichess, extraído do pacote `cm-chessboard`): **CC BY-NC-SA 4.0**, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Apenas as cores foram trocadas. Uso **não comercial**; se o projeto for distribuído de forma comercial, troque o conjunto (a versão anterior usava "cburnett", GPLv2+, no histórico do Git).
 - **Logotipo** (`img/logo.webp`): cavalo de xadrez, imagem fornecida pelo Matheus (gerada por IA). O `img/logo.ico` fica guardado para o atalho da Fase 6.
