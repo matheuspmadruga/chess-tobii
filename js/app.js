@@ -98,12 +98,12 @@
     return null;
   }
 
-  /** Texto do último lance, ex.: "Cavalo preto para f6". */
+  /** Último lance em duas linhas: rótulo e "Cavalo preto → f6" (a caixa alta vem do CSS). */
   function lastMoveText() {
     const h = game.history({ verbose: true });
     if (!h.length) return "";
     const m = h[h.length - 1];
-    let t = "Último lance: " + Board.pieceName(m.piece, m.color) + " → " + m.to;
+    let t = Board.pieceName(m.piece, m.color) + " → " + m.to;
     if (m.promotion) t += ", promovido a Dama";
     return t;
   }
@@ -176,7 +176,17 @@
         elAlert.classList.add("alert");
       }
     }
-    elLast.textContent = lastMoveText();
+    const lastText = lastMoveText();
+    elLast.textContent = "";
+    if (lastText) {
+      const label = document.createElement("span");
+      label.className = "last-label";
+      label.textContent = "Último lance:";
+      const move = document.createElement("span");
+      move.className = "last-move";
+      move.textContent = lastText;
+      elLast.append(label, move);
+    }
     renderCaptured();
     if (engineFailed) elAlert.textContent = "O computador falhou. Use Desfazer.";
 
