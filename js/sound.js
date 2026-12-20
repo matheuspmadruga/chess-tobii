@@ -5,12 +5,12 @@
    (ganho 0,35 no controle geral). Para mudar, edite VOLUME abaixo.
    O som é curto e grave, tipo "toc" de madeira, para não assustar nem cansar.
 
-   MÚSICA: faixa de "música de elevador" (CC0) em audio/elevator.ogg, em loop, baixada só no
-   primeiro clique. Volume em MUSIC_VOLUME (sempre bem abaixo dos "tocs").
+   MÚSICA: 5 faixas CC0 de "música de elevador/jazz suave" em audio/, em loop, trocando a cada
+   5 minutos com transição suave. Volume em MUSIC_VOLUME (sempre bem abaixo dos "tocs").
    O botão Som/Mudo liga e desliga jogadas e música juntos. */
 const Sound = (() => {
   const VOLUME = 0.35;           // 35% do volume completo (era 50%)
-  const MUSIC_VOLUME = 0.12;     // música de fundo: bem abaixo dos "tocs" (pico ~0,04 contra ~0,2 dos tocs)
+  const MUSIC_VOLUME = 0.096;    // música de fundo: bem abaixo dos "tocs" (era 0,12; 20% mais baixa)
   const STORAGE_KEY = "xadrez.sound";
 
   let ctx = null;
@@ -80,37 +80,85 @@ const Sound = (() => {
   }
 
   // ---------- Música de fundo ----------
-  // Faixa real de "música de elevador" (CC0, ver README), em loop sem corte: o fim já foi
-  // misturado com o começo no arquivo. Só é baixada no primeiro clique, então não atrasa a abertura.
-  const MUSIC_URL = "audio/elevator.ogg";
+  // 5 faixas de "música de elevador/jazz suave", todas CC0 (ver README), em loop sem corte
+  // (o fim de cada arquivo já foi misturado com o começo). Cada uma toca por 5 minutos e então
+  // dá lugar à próxima com uma transição suave. A primeira é sempre a "elevator1"; as outras
+  // entram em ordem sorteada. Só a faixa da vez é baixada (e a seguinte, pouco antes da troca),
+  // então a abertura continua leve.
+  const TRACKS = ["audio/elevator1.ogg", "audio/elevator2.ogg", "audio/jazz.ogg", "audio/taken.ogg", "audio/cafe.ogg"];
+  const TRACK_MS = 5 * 60 * 1000;   // tempo de cada faixa
+  const FADE_S = 5;                 // duração da transição entre faixas (segundos)
+  let order = shuffledOrder();
+  let trackIndex = 0;
   let musicBus = null;
-  let musicBuffer = null;       // faixa já decodificada
-  let musicSource = null;       // fonte tocando agora
-  let musicLoading = false;
+  let current = null;               // { src, gain } da faixa tocando
+  let switchTimer = null;
   let musicOn = false;
+  let tracksLoaded = 0;
+  const buffers = {};               // url -> Promise do áudio decodificado
 
-  /** Baixa e decodifica a faixa (uma vez só); depois liga a música se ainda for para tocar. */
-  function loadMusic() {
-    if (musicBuffer || musicLoading) return;
-    musicLoading = true;
-    fetch(MUSIC_URL)
-      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
-      .then(data => new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail)))
-      .then(buf => { musicBuffer = buf; musicLoading = false; if (musicOn) playMusic(); })
-      .catch(() => { musicLoading = false; });   // sem a faixa o jogo segue normal, só sem música
+  function shuffledOrder() {
+    const rest = [1, 2, 3, 4];
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    return [0, ...rest];
   }
 
-  function playMusic() {
-    if (!musicBuffer || musicSource) return;
+  /** Baixa e decodifica uma faixa (uma vez só). Se falhar, o jogo segue, só sem música. */
+  function loadTrack(url) {
+    if (!buffers[url]) {
+      buffers[url] = fetch(url)
+        .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+        .then(data => new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail)))
+        .then(buf => { tracksLoaded++; return buf; })
+        .catch(() => { delete buffers[url]; return null; });
+    }
+    return buffers[url];
+  }
+
+  /** Começa a tocar `buf` em loop, entrando devagar; a faixa anterior sai no mesmo tempo. */
+  function startTrack(buf, fade) {
     const c = ctx;
-    musicSource = c.createBufferSource();
-    musicSource.buffer = musicBuffer;
-    musicSource.loop = true;
-    musicSource.connect(musicBus);
-    musicSource.start();
-    musicBus.gain.cancelScheduledValues(c.currentTime);
-    musicBus.gain.setValueAtTime(0, c.currentTime);
-    musicBus.gain.linearRampToValueAtTime(MUSIC_VOLUME, c.currentTime + 4);   // entra devagar
+    const old = current;
+    const src = c.createBufferSource();
+    const gain = c.createGain();
+    src.buffer = buf;
+    src.loop = true;
+    gain.gain.setValueAtTime(0, c.currentTime);
+    gain.gain.linearRampToValueAtTime(1, c.currentTime + fade);
+    src.connect(gain).connect(musicBus);
+    src.start();
+    current = { src, gain };
+    if (old) fadeOut(old, fade);
+  }
+
+  function fadeOut(track, seconds) {
+    const c = ctx;
+    track.gain.gain.cancelScheduledValues(c.currentTime);
+    track.gain.gain.setValueAtTime(track.gain.gain.value, c.currentTime);
+    track.gain.gain.linearRampToValueAtTime(0, c.currentTime + seconds);
+    track.src.stop(c.currentTime + seconds + 0.1);
+  }
+
+  /** Toca a faixa da vez e agenda a troca; já deixa a seguinte baixada. */
+  function playCurrent(fade) {
+    const url = TRACKS[order[trackIndex % order.length]];
+    loadTrack(url).then(buf => {
+      if (!musicOn || !buf) return;
+      startTrack(buf, fade);
+      clearTimeout(switchTimer);
+      switchTimer = setTimeout(nextTrack, TRACK_MS);
+      loadTrack(TRACKS[order[(trackIndex + 1) % order.length]]);   // pré-carrega a próxima
+    });
+  }
+
+  function nextTrack() {
+    if (!musicOn) return;
+    trackIndex++;
+    if (trackIndex % order.length === 0) order = shuffledOrder();   // nova rodada, ordem nova
+    playCurrent(FADE_S);
   }
 
   function startMusic() {
@@ -123,18 +171,20 @@ const Sound = (() => {
       musicBus.connect(master);
     }
     musicOn = true;
-    if (musicBuffer) playMusic(); else loadMusic();
+    musicBus.gain.cancelScheduledValues(c.currentTime);
+    musicBus.gain.setValueAtTime(musicBus.gain.value, c.currentTime);
+    musicBus.gain.linearRampToValueAtTime(MUSIC_VOLUME, c.currentTime + 4);   // entra devagar
+    if (!current) playCurrent(0.1);
   }
 
   function stopMusic() {
     musicOn = false;
-    if (ctx && musicBus && musicSource) {
-      const src = musicSource;
-      musicSource = null;
+    clearTimeout(switchTimer);
+    if (ctx && musicBus) {
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
       musicBus.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
-      src.stop(ctx.currentTime + 0.35);
+      if (current) { current.src.stop(ctx.currentTime + 0.35); current = null; }
     }
   }
 
@@ -161,9 +211,9 @@ const Sound = (() => {
   }
 
   /** Para conferir a versão e o estado do áudio: no Console do navegador, digite Sound.status() */
-  const VERSION = "áudio v4 (elevador)";
+  const VERSION = "áudio v5 (5 faixas)";
   function status() {
-    return { versao: VERSION, som: enabled, contexto: ctx ? ctx.state : "ainda não criado", musica: musicOn, volumeMusica: musicBus ? musicBus.gain.value : 0, faixaCarregada: !!musicBuffer };
+    return { versao: VERSION, som: enabled, contexto: ctx ? ctx.state : "ainda não criado", musica: musicOn, volumeMusica: musicBus ? musicBus.gain.value : 0, faixasCarregadas: tracksLoaded, faixaAtual: current ? TRACKS[order[trackIndex % order.length]] : null };
   }
   // A versão aparece no título da aba do navegador (sem mexer na tela do jogo)
   document.title = document.title.replace(/ · .*$/, "") + " · " + VERSION;
