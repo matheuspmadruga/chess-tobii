@@ -14,3 +14,7 @@ Regras rápidas:
 - Ao fim de cada fase, use a webapp-testing para testar o jogo em 960×600 e anexe as capturas de tela.
 - Em caso de conflito, as regras do CONTEXTO.md têm prioridade sobre qualquer skill.
 - A skill accessibility-review vale só para contraste de cores e texto alternativo; teclado, foco, alvo de 44 px e leitor de tela não se aplicam (CONTEXTO.md seção 4).
+- Nunca abra arquivos de bibliotecas de terceiros; use apenas a documentação ou a API pública delas.
+- Leia só os arquivos necessários para a tarefa.
+- No máximo 3 capturas de tela por fase, só no final.
+- Rode o revisor-acessibilidade uma vez, no fim.
