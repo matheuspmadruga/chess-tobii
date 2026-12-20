@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Xadrez</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Faixa livre no topo: reservada ao launchpad do Controle por olhar.
+       Não contém nada clicável (altura em --faixa-topo, no css/style.css). -->
+  <div id="faixa-topo" aria-hidden="true"></div>
+
+  <main id="jogo">
+    <!-- O tabuleiro é montado por js/board.js -->
+    <div id="tabuleiro" role="grid" aria-label="Tabuleiro de xadrez"></div>
+
+    <!-- Painel lateral: só status. Só reage a clique quando a partida acaba. -->
+    <aside id="painel">
+      <p id="status-vez" role="status" aria-live="polite"></p>
+      <p id="status-aviso" aria-live="polite"></p>
+      <p id="status-lance"></p>
+      <button id="botao-nova" type="button" hidden>↻ Nova partida</button>
+    </aside>
+  </main>
+
+  <!-- Ordem importa: biblioteca de regras, depois os módulos do jogo -->
+  <script src="lib/chess.js"></script>
+  <script src="js/gaze.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
