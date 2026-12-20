@@ -1,0 +1,12 @@
+# Xadrez acessível por olhar
+
+Antes de qualquer tarefa, leia o arquivo CONTEXTO.md inteiro. Ele é a fonte da verdade do projeto.
+
+Regras rápidas:
+- Responda em português do Brasil.
+- Trabalhe só na fase pedida; apresente o plano antes de escrever código.
+- Entregue arquivos completos, com comentários em português nas partes importantes.
+- Respeite as seções 4, 5 e 6 do CONTEXTO.md (controle pelo olhar, paleta, layout).
+- Use a skill interface-controle-por-olhar em qualquer mudança de interface.
+- Depois de cada fase, rode o subagente revisor-acessibilidade e mostre o resultado.
+- Ao terminar, explique como testar e sugira a mensagem de commit.

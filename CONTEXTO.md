@@ -1,0 +1,242 @@
+# Projeto: Xadrez Acessível por Rastreamento Ocular (Tobii)
+
+> Documento de contexto do projeto. Coloque-o no conhecimento do Projeto no Claude e atualize a seção "Registro de decisões" quando algo for definido.
+
+---
+
+## 1. Contexto
+
+- **Usuário final:** meu pai. Ele convive com ELA (esclerose lateral amiotrófica) e controla o computador apenas com o olhar, usando um rastreador ocular **Tobii**.
+- **Desenvolvedor:** Matheus, desenvolvedor backend (Java, Spring Boot). Tem pouca experiência com front-end, então o código precisa vir completo e bem explicado.
+- **Objetivo:** um jogo de xadrez contra o computador que meu pai consiga jogar **sozinho, sem ajuda e sem se cansar**, com todos os controles feitos pelo olhar.
+- **Princípio central:** cada decisão de design deve reduzir esforço visual, erros de seleção e cansaço. Se houver dúvida entre "mais recursos" e "mais simples", vence o mais simples.
+
+### Configuração do computador do meu pai (Fase 0 concluída)
+
+| Item | Valor |
+|---|---|
+| Modelo do Tobii | Tobii Eye Tracker 5 (barra magnética embaixo da tela do notebook) |
+| Driver | Tobii Experience |
+| Software de controle | **Controle por olhar do Windows 11** (launchpad + teclado do Windows). OptiKey instalado, pouco usado |
+| Como o clique acontece | Pelo **launchpad**, que fica no **topo da tela**: ele fixa o olhar no botão de clique esquerdo e depois no alvo. O cursor do mouse **não** acompanha o olhar fora dessas ações |
+| Posição do launchpad | Topo da tela, sobrepondo o conteúdo das janelas (ocupa cerca de 15 a 20% da altura) |
+| Sistema operacional | Windows 11 |
+| Tela | 15", 1920×1200 (16:10), **escala 200%** → o navegador enxerga ~960×600 px CSS |
+| Distância dos olhos à tela | 50 a 70 cm |
+| Nível de xadrez | Iniciante |
+| Tempo de permanência geral | **895 ms** (digitação: 550 ms) |
+| Outros ajustes do Controle por olhar | Cursor de foco: desligado · Recursos avançados do mouse: ligado · Suavização: 5 · Retardo: 0,1 |
+
+---
+
+## 2. Papel do Claude neste projeto
+
+O Claude atua como **coordenador técnico e de produto**:
+
+1. Conduz o projeto em **fases curtas**, uma de cada vez, sempre com uma entrega testável no final.
+2. Antes de escrever código de uma fase, apresenta o plano dela em poucas linhas e confirma comigo.
+3. Escreve o código **completo** (arquivos inteiros, nunca trechos soltos para eu "encaixar").
+4. Explica como testar cada entrega no computador do meu pai e o que observar no teste.
+5. Mantém a lista de pendências e propõe atualizações ao "Registro de decisões".
+6. Questiona pedidos meus que prejudiquem a acessibilidade e explica o motivo.
+
+---
+
+## 3. Requisitos funcionais
+
+### Essenciais (MVP)
+- Partida **contra o computador**, com 3 níveis: **Fácil, Médio, Difícil**.
+- Escolha da cor: **Brancas** ou **Pretas**.
+- Jogada em **dois toques de olhar**: (1) olhar a peça → selecionada; (2) olhar a casa de destino → jogada feita.
+- Ao selecionar uma peça, **mostrar as casas possíveis** com marcação bem visível.
+- Olhar a mesma peça de novo, ou outra peça dele, troca/cancela a seleção.
+- **Desfazer** (volta a jogada dele e a resposta do computador).
+- **Dica** (destaca uma boa jogada sem executá-la).
+- **Promoção** com 4 botões grandes (Dama, Torre, Bispo, Cavalo).
+- Detectar e anunciar: xeque, xeque-mate, empate, afogamento.
+- **Salvar automaticamente** a partida; ao abrir, oferecer "Continuar partida".
+- Todas as regras oficiais (roque, en passant, promoção, repetição, 50 lances).
+
+### Desejáveis (depois do MVP)
+- Leitura em voz dos lances (ex.: "Cavalo para f3"), com opção de desligar.
+- Histórico das partidas e estatísticas simples.
+- Modo 2 jogadores (meu pai contra alguém da família no mesmo computador).
+- Girar o tabuleiro automaticamente quando ele joga de pretas.
+
+### Fora de escopo
+- Partidas online, contas, anúncios, relógio/tempo por jogada, animações chamativas.
+
+---
+
+## 4. Regras de acessibilidade para controle pelo olhar (não negociáveis)
+
+1. **Alvos grandes:** nenhum alvo interativo menor que **~2,5 cm na tela** (em 1080p e 15,6", isso dá ~100 px). Botões de menu com pelo menos **140 × 140 px**.
+2. **Espaço entre alvos:** no mínimo **24 px** entre botões, para que um tremor do olhar não acione o vizinho.
+3. **Área de acerto maior que o desenho:** o alvo clicável pode ser um pouco maior que o visual, sem sobrepor outro alvo.
+4. **Problema do "toque de Midas":** só reagem ao olhar os elementos que **podem** ser usados naquele momento. Peças do adversário, casas sem jogada possível e textos **não reagem**. O resto da tela é zona segura para descansar os olhos.
+5. **Sem:** arrastar e soltar, duplo clique, clique direito, rolagem, menus suspensos, tooltips, informação que só aparece no hover, teclado.
+6. **Ações destrutivas pedem confirmação** (Nova partida, Sair, Desistir), com botões **Sim** e **Não** grandes e bem separados (Sim e Não em lados opostos).
+7. **Nada pressiona:** sem cronômetro, sem pop-up que some sozinho rápido demais, sem som alto.
+8. **Retorno visual claro e calmo:** selecionado, possível, último lance e xeque com cores e formas diferentes (não depender só de cor).
+9. **Proteção contra repetição:** depois de uma ativação, o mesmo alvo fica bloqueado por ~600 ms para evitar acionamento duplo.
+10. **Tela cheia** e sem nenhum elemento do navegador visível.
+
+### Modos de clique
+
+- **Modo A (atual, Fases 1 e 2): clique pelo Controle por olhar do Windows.** O app só responde a `click`. Cada clique custa **duas fixações** (botão de clique no launchpad + alvo), então cada jogada custa quatro. O app precisa:
+  - deixar uma **faixa livre no topo** para o launchpad, sem nada clicável embaixo dela (altura configurável, padrão 20% da tela);
+  - reduzir ao máximo o número de cliques por jogada e por tela.
+- **Modo B (a investigar na Fase 3): o app recebe o olhar diretamente.** Com o Controle por olhar, o cursor do mouse não acompanha o olhar, então uma página no navegador **não sabe para onde ele olha** e o dwell por `pointerenter` não funciona. Caminhos a avaliar:
+  1. API de olhar do próprio Windows (`Windows.Devices.Input.Preview`), usada por apps Windows nativos;
+  2. um pequeno programa local que lê o olhar e envia a posição para a página (ex.: WebSocket);
+  3. alguma configuração do OptiKey ou do Tobii que faça o cursor seguir o olhar.
+  - Se o Modo B for viável: anel de progresso no alvo, tempo padrão igual ao dele (**~0,9 s**), ajustável de 0,6 a 2,5 s, e o Controle por olhar **pausado** durante o jogo.
+- Os dois modos **nunca** podem estar ativos ao mesmo tempo (evita clique duplo).
+
+---
+
+## 5. Identidade visual: minimalista, cores frias, baixo cansaço
+
+- Fundo escuro **fosco** (sem preto puro), sem brilhos, gradientes fortes ou texturas.
+- Sem branco puro em áreas grandes.
+- Uma fonte só, sem serifa, grande (mínimo **28 px** para status, **36 px** para botões).
+- Ícones + texto nos botões (ex.: ↶ Desfazer).
+- Animações: só transições curtas e suaves (≤ 200 ms), nada piscando.
+
+### Paleta sugerida
+
+| Uso | Cor |
+|---|---|
+| Fundo da tela | `#1B2631` (azul ardósia escuro) |
+| Painel lateral / botões | `#24323F` |
+| Borda dos botões | `#3E5468` |
+| Texto | `#E3EAF0` |
+| Casa clara | `#C5D3DE` |
+| Casa escura | `#6E8BA3` |
+| Peça selecionada (borda grossa) | `#5DADE2` |
+| Casas possíveis (círculo central) | `#48C9B0` (verde-água) |
+| Último lance (fundo translúcido) | `#7FB3D5` a 45% |
+| Xeque (anel ao redor do rei) | `#E6B07E` (âmbar suave, único tom quente, só para alerta) |
+| Anel de progresso do dwell | `#5DADE2` |
+
+- **Peças:** conjunto SVG de licença aberta, com contorno para contraste nos dois tons de casa (brancas `#F4F6F7` com contorno escuro; pretas `#1C2833` com contorno claro). Registrar a licença do conjunto usado no README.
+
+---
+
+## 6. Layout das telas
+
+### Tela de jogo (principal)
+```
+┌──────────────────────────────────────────────┬────────────────┐
+│                                              │  Sua vez       │
+│                                              │                │
+│              TABULEIRO 8×8                   │  [ ↶ Desfazer ]│
+│        (ocupa toda a altura da tela,         │                │
+│         quadrado, centralizado à esquerda)   │  [ 💡 Dica    ]│
+│                                              │                │
+│                                              │  [ ☰ Menu     ]│
+│                                              │                │
+└──────────────────────────────────────────────┴────────────────┘
+```
+- **Faixa livre no topo** (~20% da altura) para o launchpad do Controle por olhar; o tabuleiro ocupa a altura restante.
+- **Todas as medidas proporcionais à tela** (`vh`/`vmin`), nunca em px fixos, porque a escala do Windows é 200%.
+- Nessa tela (15", 1920×1200), com 80% da altura, cada casa fica com cerca de 2 cm, ainda adequado para o olhar.
+- Painel lateral com **no máximo 3 botões**, empilhados e espaçados.
+- Status ("Sua vez", "Computador pensando…", "Xeque!") em texto grande no topo do painel.
+
+### Outras telas
+- **Início:** Continuar partida · Nova partida · Ajustes.
+- **Nova partida:** Nível (3 botões) → Cor (2 botões) → começa.
+- **Menu (durante o jogo):** Voltar ao jogo · Nova partida · Ajustes · Sair.
+- **Promoção:** sobreposição com 4 peças grandes.
+- **Fim de jogo:** resultado em texto grande + Nova partida · Início.
+- **Ajustes:** modo de clique (A/B), tempo de permanência (botões − e +, valor grande no meio), som/voz liga/desliga, mostrar coordenadas liga/desliga.
+
+---
+
+## 7. Arquitetura técnica sugerida
+
+- **Aplicação web estática** (HTML + CSS + JavaScript puro), rodando **offline** no Chrome ou Edge em **modo quiosque/tela cheia**. Motivo: funciona com qualquer software Tobii (que emula o mouse), não exige instalação e é fácil de ajustar.
+- **Regras do xadrez:** biblioteca `chess.js`.
+- **Motor do computador:** `stockfish.js` (WebAssembly) em **Web Worker**, para a tela não travar enquanto o computador pensa. Os níveis são definidos por "Skill Level" e tempo/profundidade de busca.
+- **Persistência:** `localStorage` (partida em andamento em FEN/PGN + ajustes).
+- **Sem dependência de internet:** bibliotecas baixadas dentro da pasta do projeto.
+- **Estrutura:**
+  ```
+  xadrez-tobii/
+  ├── index.html
+  ├── css/estilo.css
+  ├── js/app.js          (telas e fluxo)
+  ├── js/tabuleiro.js    (desenho e seleção)
+  ├── js/olhar.js        (dwell interno, bloqueio de repetição)
+  ├── js/motor.js        (comunicação com o Stockfish)
+  ├── js/armazenamento.js
+  ├── lib/               (chess.js, stockfish)
+  ├── pecas/             (SVGs)
+  ├── iniciar-xadrez.bat (abre o Edge/Chrome em modo quiosque)
+  └── README.md
+  ```
+- **Versionamento:** repositório no GitHub, com um commit por fase.
+
+---
+
+## 8. Fases do projeto
+
+| Fase | Entrega | Como validar |
+|---|---|---|
+| **0. Levantamento** | Tabela da seção 1 preenchida | Conversa com meu pai e testes do Tobii atual |
+| **1. Tabuleiro jogável** | Tabuleiro + seleção em 2 passos + regras, humano contra humano | Ele move peças sem erro de seleção |
+| **2. Computador** | Stockfish com 3 níveis + status "pensando" | Partida completa contra o computador |
+| **3. Olhar direto** | Investigar o Modo B (seção 4); se viável, implementar dwell interno com anel de progresso | Comparar Modo A × Modo B com ele |
+| **4. Telas e fluxo** | Início, menu, promoção, fim de jogo, confirmações, salvamento | Fechar e reabrir no meio da partida |
+| **5. Teste real e ajustes** | Ajustes finos de tamanho, cores e tempo com base no uso dele | Checklist da seção 9 |
+| **6. Empacotamento** | Atalho na área de trabalho em modo quiosque + README + GitHub | Abrir com um clique pelo olhar |
+| **7. Extras** | Voz dos lances, 2 jogadores, histórico | Conforme a vontade dele |
+
+---
+
+## 9. Checklist de teste com meu pai
+
+- [ ] Ele consegue iniciar uma partida sem ajuda.
+- [ ] Seleciona a peça certa na primeira tentativa na maioria das vezes.
+- [ ] Nenhuma jogada acidental ao "passear" o olhar pelo tabuleiro.
+- [ ] Entende claramente qual peça está selecionada e para onde ela pode ir.
+- [ ] Percebe quando o computador jogou e qual foi o lance.
+- [ ] Consegue desfazer um erro sozinho.
+- [ ] Consegue promover um peão.
+- [ ] Joga 20 minutos sem relatar cansaço visual.
+- [ ] O tempo de permanência está confortável (nem lento, nem acionando sozinho).
+- [ ] Ele quer jogar de novo. 🙂
+
+Anotar: data, nível jogado, erros de seleção observados e o que ele comentou.
+
+---
+
+## 10. Como o Claude deve trabalhar
+
+- Responder sempre em **português do Brasil**.
+- Uma fase por vez; não adiantar fases sem eu pedir.
+- Entregar **arquivos completos**, com comentários em português nas partes importantes.
+- Depois de cada entrega: **(1)** como rodar, **(2)** como testar com meu pai, **(3)** o que pode dar errado.
+- Toda mudança visual deve respeitar as seções 4 e 5. Se eu pedir algo que fira essas regras, avisar antes.
+- Ao final de cada fase, sugerir a mensagem de commit e a atualização do Registro de decisões.
+
+---
+
+## 11. Prompt de partida (cole na primeira conversa do Projeto)
+
+> Vamos começar o projeto do xadrez para o meu pai. Leia o documento de contexto inteiro. Depois:
+> 1. Resuma em 5 linhas o que entendeu do objetivo e das restrições.
+> 2. Liste as perguntas da Fase 0 que ainda faltam responder (seção 1).
+> 3. Proponha o plano da Fase 1 em tópicos curtos e espere minha aprovação antes de escrever código.
+
+---
+
+## 12. Registro de decisões
+
+| Data | Decisão | Motivo |
+|---|---|---|
+| 20/12/2026 | Fases 1 e 2 usam o Modo A (clique pelo launchpad do Controle por olhar) | É como ele já usa o computador hoje |
+| 20/12/2026 | Faixa livre no topo para o launchpad e medidas em `vh`/`vmin` | O launchpad sobrepõe o topo da tela; escala do Windows em 200% |
+| 20/12/2026 | Modo B passa a ser investigação na Fase 3 | No navegador o cursor não acompanha o olhar |
+| 20/12/2026 | Incluir nível "Aprendendo" abaixo do Fácil (Fase 2) | Ele é iniciante |
