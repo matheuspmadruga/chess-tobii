@@ -271,15 +271,12 @@ img { pointer-events: none; -webkit-user-drag: none; }
 /* Peças comidas: um ícone por tipo, com o número quando há mais de uma */
 #captured { display: flex; flex-direction: column; gap: 0.8vh; pointer-events: none; }
 .cap-label { font-size: 4.7vh; line-height: 1.1; font-weight: 600; white-space: nowrap; }
-.cap-list { display: flex; flex-wrap: wrap; gap: 0.8vh 1vh; min-height: 5.4vh; }
-.cap-item { position: relative; width: 5.4vh; height: 5.4vh; background: var(--square-dark); border-radius: 0.8vh; }  /* fundo marrom: as peças pretas ficam visíveis */
-.cap-item img { width: 100%; height: 100%; display: block; }
-.cap-item b {
-  position: absolute; right: -0.4vh; bottom: -0.6vh;
-  min-width: 3.4vh; padding: 0 0.5vh;
-  font-size: 3.6vh; line-height: 1.1; text-align: center;
-  background: var(--bg); border: 0.3vh solid var(--border); border-radius: 1vh;
-}
+.cap-list { display: flex; flex-wrap: wrap; gap: 0.8vh 1vh; min-height: 7.6vh; }
+/* Ícone grande com o número ao lado (nunca por cima da peça) */
+.cap-item { display: flex; align-items: center; gap: 0.3vh; }
+.cap-item img { width: 7.6vh; height: 7.6vh; display: block; background: var(--square-dark); border-radius: 0.8vh; }  /* fundo marrom: as peças pretas ficam visíveis */
+.cap-item b { font-size: 5.2vh; line-height: 1; font-weight: 700; color: var(--text); }
+.cap-item b::before { content: "×"; font-size: 4.7vh; font-weight: 600; margin-right: 0.1vh; }
 /* Peça que acabou de ser comida: aparece de leve (curto, <= 200 ms, sem piscar) */
 .cap-item.new { animation: cap-in 200ms ease-out; }
 @keyframes cap-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
