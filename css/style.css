@@ -323,10 +323,10 @@ img { pointer-events: none; -webkit-user-drag: none; }
   letter-spacing: 0;
 }
 .control-button svg { width: 10vh; height: 10vh; }
-/* Som e Sair: os menos usados; 20vh = 120 px de altura e ~83 px de largura em 960×600 (abaixo dos 140 px; ver Registro de decisões) */
+/* Som e Menu: os menos usados; 20vh = 120 px de altura e ~83 px de largura em 960×600 (abaixo dos 140 px; ver Registro de decisões) */
 .control-button.small { height: 20vh; gap: 0.5vh; font-size: 4.6vh; }
 .control-button.small svg { width: 7vh; height: 7vh; }
-/* Som e Sair lado a lado, bem separados */
+/* Som e Menu lado a lado, bem separados */
 .control-row { display: flex; gap: 3vw; }
 .control-row .control-button { flex: 1 1 0; min-width: 0; width: auto; }
 /* Estado do som por forma (ondas = ligado, X = mudo) e não só por cor */
