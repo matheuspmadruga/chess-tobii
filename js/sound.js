@@ -10,7 +10,7 @@
    O botão Som/Mudo liga e desliga jogadas e música juntos. */
 const Sound = (() => {
   const VOLUME = 0.35;           // 35% do volume completo (era 50%)
-  const MUSIC_VOLUME = 0.096;    // música de fundo: bem abaixo dos "tocs" (era 0,12; 20% mais baixa)
+  const MUSIC_VOLUME = 0.0672;   // música de fundo: bem abaixo dos "tocs" (era 0,096; mais 30% baixa)
   const STORAGE_KEY = "xadrez.sound";
 
   let ctx = null;

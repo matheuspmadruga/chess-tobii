@@ -38,12 +38,12 @@ Usa só o que já vem no Windows 11 (PowerShell e Edge). Sem administrador, sem 
 
 1. Copie a pasta `chess-tobii` inteira (pelo pen drive) para o computador, por exemplo em `Documentos`.
 2. Na pasta, dê duplo clique em **`criar-atalho.vbs`**. Aparece "Pronto!" e o atalho **Xadrez** (com o cavalo) surge na Área de Trabalho.
-3. Para jogar, dê duplo clique no atalho **Xadrez** (ou em `iniciar-xadrez.vbs`). O jogo abre em tela cheia, sem barra de endereço e sem janela de console.
-4. Para sair, feche a janela do jogo (Alt+F4). O servidor se encerra sozinho.
+3. Para jogar, dê duplo clique no atalho **Xadrez** (ou em `iniciar-xadrez.vbs`). O jogo abre em janela maximizada (a barra de tarefas e os botões de minimizar e fechar continuam visíveis), sem barra de endereço e sem janela de console.
+4. Para sair, use o botão **Sair** (no menu ou na tela de jogo, com confirmação) ou feche a janela. O servidor se encerra sozinho nos dois casos.
 
 Se mudar a pasta de lugar, rode `criar-atalho.vbs` de novo. Se não abrir, veja o log em `%LOCALAPPDATA%\XadrezTobii\log.txt`.
 
-Como funciona: `iniciar-xadrez.vbs` chama `servidor.ps1` com a janela oculta. O script serve a pasta do jogo em `http://localhost:8765/` (se a porta estiver ocupada, tenta as seguintes), abre o Edge em modo aplicativo/tela cheia com um perfil próprio (não mexe no Edge normal; o volume e as preferências ficam guardados nesse perfil) e encerra o servidor quando a janela fecha. Sem Edge, usa o Chrome.
+Como funciona: `iniciar-xadrez.vbs` chama `servidor.ps1` com a janela oculta. O script serve a pasta do jogo em `http://localhost:8765/` (se a porta estiver ocupada, tenta as seguintes), abre o Edge em modo aplicativo maximizado com um perfil próprio (não mexe no Edge normal; o volume e as preferências ficam guardados nesse perfil) e encerra o servidor quando a janela fecha. Sem Edge, usa o Chrome.
 
 ### Opção 2: com Python (para desenvolver)
 
