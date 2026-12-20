@@ -5,7 +5,7 @@
 :root {
   /* ====== AJUSTE AQUI ====== */
   --top-strip: 20vh;            /* faixa livre para o launchpad do Controle por olhar */
-  --bottom-margin: 3.5vh;       /* respiro embaixo do tabuleiro */
+  --bottom-margin: 1vh;         /* respiro embaixo do tabuleiro (era 3.5vh) */
   /* ========================= */
 
   /* Paleta (seção 5) */
@@ -25,9 +25,9 @@
   --check: #D32F2F;                        /* xeque: vermelho do Lichess */
 
   /* Altura útil abaixo da faixa; o tabuleiro é quadrado e usa toda ela
-     (limitado a 52% da largura para sobrar espaço aos lados). */
+     (limitado a 60% da largura para sobrar espaço aos lados). */
   --usable: calc(100vh - var(--top-strip) - var(--bottom-margin));
-  --board: min(var(--usable), 52vw);
+  --board: min(var(--usable), 60vw);
   --cell: calc(var(--board) / 8);
 }
 
@@ -280,7 +280,7 @@ img { pointer-events: none; -webkit-user-drag: none; }
   gap: 4vh;
 }
 .control-button {
-  height: 26vh;
+  height: 31vh;                 /* +20% (era 26vh) */
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -293,7 +293,7 @@ img { pointer-events: none; -webkit-user-drag: none; }
   font-size: 6vh;
   font-weight: 600;
 }
-.control-button svg { width: 9vh; height: 9vh; }
+.control-button svg { width: 11vh; height: 11vh; }
 .control-button:disabled { opacity: 0.4; }
 
 /* Ícones de traço (herdam a cor do texto) */
