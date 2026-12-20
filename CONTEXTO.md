@@ -85,7 +85,7 @@ O Claude atua como **coordenador técnico e de produto**:
 ### Modos de clique
 
 - **Modo A (atual, Fases 1 e 2): clique pelo Controle por olhar do Windows.** O app só responde a `click`. Cada clique custa **duas fixações** (botão de clique no launchpad + alvo), então cada jogada custa quatro. O app precisa:
-  - deixar uma **faixa livre no topo** para o launchpad, sem nada clicável embaixo dela (altura configurável, padrão 20% da tela);
+  - deixar uma **faixa livre no topo** para o launchpad, sem nada clicável embaixo dela (altura configurável em `--top-strip`; padrão atual 10% da tela, ver Registro de decisões);
   - reduzir ao máximo o número de cliques por jogada e por tela.
 - **Modo B (a investigar na Fase 3): o app recebe o olhar diretamente.** Com o Controle por olhar, o cursor do mouse não acompanha o olhar, então uma página no navegador **não sabe para onde ele olha** e o dwell por `pointerenter` não funciona. Caminhos a avaliar:
   1. API de olhar do próprio Windows (`Windows.Devices.Input.Preview`), usada por apps Windows nativos;
@@ -137,7 +137,7 @@ O Claude atua como **coordenador técnico e de produto**:
 └───────────────┴─────────────────────┴───────────────┘
 ```
 - Status à esquerda (só texto), tabuleiro no centro, controles à direita. Fim de jogo: aviso grande sobre o tabuleiro com "Nova partida" (mesmo nível, 1 clique).
-- **Faixa livre no topo** (~20% da altura) para o launchpad do Controle por olhar; o tabuleiro ocupa a altura restante.
+- **Faixa livre no topo** (atualmente 10% da altura; o launchpad foi medido em ~20%) para o launchpad do Controle por olhar; o tabuleiro ocupa a altura restante.
 - **Todas as medidas proporcionais à tela** (`vh`/`vmin`), nunca em px fixos, porque a escala do Windows é 200%.
 - Nessa tela (15", 1920×1200), com 80% da altura, cada casa fica com cerca de 2 cm, ainda adequado para o olhar.
 - Painel lateral com **no máximo 3 botões**, empilhados e espaçados.
@@ -256,3 +256,8 @@ Anotar: data, nível jogado, erros de seleção observados e o que ele comentou.
 | 20/12/2026 | Peças Staunty (CC BY-NC-SA 4.0, uso pessoal e sem fins comerciais), recoloridas | Mais detalhadas que o conjunto anterior; atenção à licença se o projeto virar comercial |
 | 20/12/2026 | Logotipo (olho com peão) em `img/logo.svg`, usado na abertura, no menu e como favicon; tela de carregamento com indicador calmo | Pedido do Matheus: abrir rápido e leve |
 | 20/12/2026 | Fase 6 deve incluir: ícone de atalho na área de trabalho e servidor local de um clique (o Worker do Stockfish não roda em `file://`) | O app já mostra erro com "Tentar de novo" se aberto sem servidor |
+| 20/12/2026 | Botões Desfazer/Menu 20% maiores (31vh) e margem inferior do tabuleiro de 3,5vh para 1vh | Matheus achou os botões pequenos. O tabuleiro é limitado pela altura (100vh − faixa do topo): com a faixa de 20% ele chega a 79% da altura e ~49% da largura em 16:10; para ocupar mais seria preciso diminuir a faixa do launchpad |
+| 20/12/2026 | Faixa livre do topo reduzida de 20% para 10% (`--top-strip`) por escolha do Matheus, para o tabuleiro crescer (534 px em 960×600, ~49% da área) | Ele quer o tabuleiro maior. **Risco:** a seção 1 registra o launchpad em ~20% da altura; se ele cobrir a fileira de cima, voltar `--top-strip` para 20vh (ou 15vh) |
+| 20/12/2026 | Sons das jogadas (toc de madeira sintetizado em Web Audio, sem arquivos; capturas um pouco mais graves), com volume geral em 50% (`VOLUME` em `js/sound.js`, pico medido 0,29 e 0,46) porque o Windows dele fica no máximo | Pedido do Matheus |
+| 20/12/2026 | Botão "Som / Mudo" na tela de jogo (3º botão do painel, 144×175 px em 960×600; estado guardado em `localStorage`); Desfazer e Menu passaram de 31vh para 28vh para caberem 3 botões | Desligar o som com 1 clique; o limite é 3 botões e ≥ 140 px. Substitui o item "som/voz liga/desliga" dos Ajustes por enquanto |
+| 20/12/2026 | Painel da esquerda mostra as peças comidas ("Você" = pretas comidas; "Computador" = brancas comidas), um ícone por tipo com o número quando há mais de uma; a peça nova entra com fade/zoom de 200 ms (sem animação com `prefers-reduced-motion`); nada ali reage ao clique. Status passou a "Pensando…" para caber na coluna estreita | Pedido do Matheus; testado no pior caso (5 tipos × 2 lados) em 960×600 sem estouro |

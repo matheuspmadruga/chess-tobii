@@ -9,11 +9,13 @@ Veja o `CONTEXTO.md` para requisitos, fases e decisões.
 Ele joga de Brancas contra o Stockfish, só com o clique esquerdo (Modo A).
 
 - **Abertura:** tela de carregamento com o logotipo e depois 3 botões de nível: Iniciante, Médio, Avançado. O nível já começa a partida (1 clique).
-- **Jogada:** 2 cliques (a peça e o destino). O computador responde sozinho ("Computador pensando…").
+- **Jogada:** 2 cliques (a peça e o destino). O computador responde sozinho ("Pensando…").
+- **Peças comidas:** aparecem no painel da esquerda (só para olhar), com uma entrada suave.
+- **Som:** cada jogada faz um "toc" baixo (50% do volume completo, ajustável em `VOLUME` no `js/sound.js`). O botão "Som / Mudo" desliga e a escolha fica guardada.
 - **Desfazer:** 1 clique volta a jogada dele e a resposta do computador.
 - **Menu:** volta à tela de níveis, com "Voltar ao jogo". Trocar de partida com uma em andamento pede confirmação (Não à esquerda, Sim à direita).
 - **Fim de jogo:** aviso grande sobre o tabuleiro (xeque-mate, empate) com "Nova partida" no mesmo nível.
-- Só reagem ao clique as peças que podem jogar e os destinos possíveis. A faixa do topo (20% da altura) fica livre para o launchpad: ajuste `--top-strip` em `css/style.css`.
+- Só reagem ao clique as peças que podem jogar e os destinos possíveis. A faixa do topo (10% da altura; era 20%) fica livre para o launchpad: ajuste `--top-strip` em `css/style.css`.
 - Ainda não há: escolha de cor, Dica, escolha de promoção (sempre Dama), salvamento, ajustes.
 
 ### Níveis
@@ -45,6 +47,7 @@ css/style.css       estilos (medidas em vh/vmin; tabuleiro no esquema do Lichess
 js/app.js           telas e fluxo da partida
 js/board.js         desenho do tabuleiro
 js/engine.js        Stockfish em Web Worker e níveis
+js/sound.js         sons das jogadas (Web Audio, sem arquivos)
 js/gaze.js          bloqueio de 600 ms contra acionamento duplo
 lib/chess.js        regras do xadrez
 lib/stockfish/      Stockfish 19 lite (WASM, thread única)

@@ -12,6 +12,8 @@
   let last = null;            // { from, to } do último lance
   let thinking = false;       // o computador está pensando
   let pendingLevel = null;    // nível escolhido, aguardando a confirmação de descartar a partida
+  let shownSignature = "";       // assinatura da lista de peças comidas já desenhada
+  let shownCaptures = {};     // contagem já mostrada, para animar só a peça nova
   let engineFailed = false;   // o motor falhou no meio da partida
   let ticket = 0;             // identifica a jogada pendente do computador (descarta respostas antigas)
 
@@ -75,6 +77,8 @@
 
   function startGame(id) {
     engineFailed = false;
+    shownCaptures = {};
+    shownSignature = "";
     ticket++;
     Engine.stop();
     Engine.newGame();
@@ -118,6 +122,47 @@
     return null;
   }
 
+  // ---------- Peças comidas (painel da esquerda) ----------
+  const CAP_ORDER = ["q", "r", "b", "n", "p"];   // da mais valiosa para a menos
+
+  function renderCaptured() {
+    // Conta, a partir do histórico, o que cada lado comeu: counts[cor da peça comida][tipo]
+    const counts = { w: {}, b: {} };
+    for (const m of game.history({ verbose: true })) {
+      if (!m.captured) continue;
+      const lost = m.color === "w" ? "b" : "w";
+      counts[lost][m.captured] = (counts[lost][m.captured] || 0) + 1;
+    }
+    // Só refaz a lista quando algo mudou; senão a animação da peça nova seria cortada por outro render()
+    const signature = JSON.stringify(counts);
+    if (signature === shownSignature) return;
+    shownSignature = signature;
+    const lists = { b: $("cap-you"), w: $("cap-computer") };   // ele come as pretas; o computador, as brancas
+    const now = {};
+    for (const color of ["b", "w"]) {
+      lists[color].replaceChildren();
+      for (const type of CAP_ORDER) {
+        const n = counts[color][type];
+        if (!n) continue;
+        const key = color + type;
+        now[key] = n;
+        const item = document.createElement("div");
+        item.className = "cap-item" + (n > (shownCaptures[key] || 0) ? " new" : "");
+        const img = document.createElement("img");
+        img.src = "pecas/" + color + type.toUpperCase() + ".svg";
+        img.alt = Board.pieceName(type, color);
+        item.appendChild(img);
+        if (n > 1) {
+          const badge = document.createElement("b");
+          badge.textContent = n;
+          item.appendChild(badge);
+        }
+        lists[color].appendChild(item);
+      }
+    }
+    shownCaptures = now;
+  }
+
   function updateStatus() {
     const end = endResult();
     elAlert.classList.remove("alert");
@@ -125,13 +170,14 @@
     if (end) {
       elTurn.textContent = "Fim de jogo";
     } else {
-      elTurn.textContent = thinking ? "Computador pensando…" : "Sua vez";
+      elTurn.textContent = thinking ? "Pensando…" : "Sua vez";
       if (game.inCheck()) {
         elAlert.textContent = "Xeque!";
         elAlert.classList.add("alert");
       }
     }
     elLast.textContent = lastMoveText();
+    renderCaptured();
     if (engineFailed) elAlert.textContent = "O computador falhou. Use Desfazer.";
 
     // Aviso grande de fim de jogo, com "Nova partida" em destaque
@@ -175,7 +221,8 @@
     if (targets.has(square)) {
       // 2º clique: faz a jogada. Promoção provisória: sempre Dama (a escolha vem na Fase 4).
       const m = targets.get(square);
-      game.move({ from: m.from, to: m.to, promotion: "q" });
+      const done = game.move({ from: m.from, to: m.to, promotion: "q" });
+      Sound.play(done.captured ? "capture" : "move");
       last = { from: m.from, to: m.to };
       select(null);
       render();
@@ -196,7 +243,8 @@
   }
 
   function applyComputerMove(from, to, promotion) {
-    game.move({ from, to, promotion });
+    const done = game.move({ from, to, promotion });
+    Sound.play(done.captured ? "capture" : "move");
     last = { from, to };
     thinking = false;
     render();
@@ -242,6 +290,16 @@
     select(null);
     render();
   }));
+
+  // Som das jogadas: liga/desliga (a escolha fica guardada)
+  const buttonSound = $("button-sound");
+  function updateSoundButton() {
+    const on = Sound.isEnabled();
+    buttonSound.classList.toggle("off", !on);
+    $("sound-label").textContent = on ? "Som" : "Mudo";
+  }
+  buttonSound.addEventListener("click", () => Gaze.activate("sound", () => { Sound.toggle(); updateSoundButton(); }));
+  updateSoundButton();
 
   $("button-menu").addEventListener("click", () => Gaze.activate("menu", openMenu));
 
