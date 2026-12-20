@@ -11,3 +11,5 @@ Regras rápidas:
 - Use a skill interface-controle-por-olhar em qualquer mudança de interface.
 - Depois de cada fase, rode o subagente revisor-acessibilidade e mostre o resultado.
 - Ao terminar, explique como testar e sugira a mensagem de commit.
+- Ao fim de cada fase, use a webapp-testing para testar o jogo em 960×600 e anexe as capturas de tela.
+- Em caso de conflito, as regras do CONTEXTO.md têm prioridade sobre qualquer skill.

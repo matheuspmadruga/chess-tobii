@@ -46,7 +46,7 @@ O Claude atua como **coordenador técnico e de produto**:
 ## 3. Requisitos funcionais
 
 ### Essenciais (MVP)
-- Partida **contra o computador**, com 3 níveis: **Fácil, Médio, Difícil**.
+- Partida **contra o computador**, com 3 níveis: **Iniciante, Médio, Avançado**.
 - Escolha da cor: **Brancas** ou **Pretas**.
 - Jogada em **dois toques de olhar**: (1) olhar a peça → selecionada; (2) olhar a casa de destino → jogada feita.
 - Ao selecionar uma peça, **mostrar as casas possíveis** com marcação bem visível.
@@ -96,9 +96,9 @@ O Claude atua como **coordenador técnico e de produto**:
 
 ---
 
-## 5. Identidade visual: minimalista, cores frias, baixo cansaço
+## 5. Identidade visual: minimalista, baixo cansaço (interface fria e fosca; tabuleiro no esquema do Lichess)
 
-- Fundo escuro **fosco** (sem preto puro), sem brilhos, gradientes fortes ou texturas.
+- Fundo da tela e painéis escuros **foscos** (sem preto puro), sem brilhos, gradientes fortes ou texturas. **Exceção:** o tabuleiro usa o esquema padrão do Lichess (marrom) e o xeque usa o brilho vermelho do Lichess.
 - Sem branco puro em áreas grandes.
 - Uma fonte só, sem serifa, grande (mínimo **28 px** para status, **36 px** para botões).
 - Ícones + texto nos botões (ex.: ↶ Desfazer).
@@ -112,33 +112,31 @@ O Claude atua como **coordenador técnico e de produto**:
 | Painel lateral / botões | `#24323F` |
 | Borda dos botões | `#3E5468` |
 | Texto | `#E3EAF0` |
-| Casa clara | `#C5D3DE` |
-| Casa escura | `#6E8BA3` |
-| Peça selecionada (borda grossa) | `#5DADE2` |
-| Casas possíveis (círculo central) | `#48C9B0` (verde-água) |
-| Último lance (fundo translúcido) | `#7FB3D5` a 45% |
-| Xeque (anel ao redor do rei) | `#E6B07E` (âmbar suave, único tom quente, só para alerta) |
-| Anel de progresso do dwell | `#5DADE2` |
+| Casa clara (Lichess) | `#F0D9B5` |
+| Casa escura (Lichess) | `#B58863` |
+| Peça selecionada | casa com fundo verde `rgba(20,85,30,.55)` + borda grossa verde-escura |
+| Casas possíveis (círculo central; anel se houver captura) | `rgba(20,85,30,.62)` |
+| Último lance (fundo translúcido) | `rgba(155,199,0,.41)` (como no Lichess) |
+| Xeque | brilho radial vermelho + anel `#D32F2F` ao redor do rei |
+| Aviso em texto (xeque-mate, erro) | `#E6B07E` (âmbar suave) |
+| Destaque de interface (botão "Nova partida", spinner, anel de progresso do dwell) | `#5DADE2` |
 
-- **Peças:** conjunto SVG de licença aberta, com contorno para contraste nos dois tons de casa (brancas `#F4F6F7` com contorno escuro; pretas `#1C2833` com contorno claro). Registrar a licença do conjunto usado no README.
+- **Peças:** conjunto **Staunty** (SVG), com contorno para contraste nos dois tons de casa (brancas `#F4F6F7` com contorno escuro; pretas `#1C2833` com contorno claro). Licença CC BY-NC-SA 4.0 registrada no README.
 
 ---
 
 ## 6. Layout das telas
 
-### Tela de jogo (principal)
+### Tela de jogo (principal) — atualizada em 20/12/2026
 ```
-┌──────────────────────────────────────────────┬────────────────┐
-│                                              │  Sua vez       │
-│                                              │                │
-│              TABULEIRO 8×8                   │  [ ↶ Desfazer ]│
-│        (ocupa toda a altura da tela,         │                │
-│         quadrado, centralizado à esquerda)   │  [ 💡 Dica    ]│
-│                                              │                │
-│                                              │  [ ☰ Menu     ]│
-│                                              │                │
-└──────────────────────────────────────────────┴────────────────┘
+┌───────────────┬─────────────────────┬───────────────┐
+│ Sua vez       │                     │  [ ↶ Desfazer ]│
+│ (status, sem  │   TABULEIRO 8×8     │                │
+│  cliques)     │   centralizado      │  [ ☰ Menu     ]│
+│ Último lance  │                     │                │
+└───────────────┴─────────────────────┴───────────────┘
 ```
+- Status à esquerda (só texto), tabuleiro no centro, controles à direita. Fim de jogo: aviso grande sobre o tabuleiro com "Nova partida" (mesmo nível, 1 clique).
 - **Faixa livre no topo** (~20% da altura) para o launchpad do Controle por olhar; o tabuleiro ocupa a altura restante.
 - **Todas as medidas proporcionais à tela** (`vh`/`vmin`), nunca em px fixos, porque a escala do Windows é 200%.
 - Nessa tela (15", 1920×1200), com 80% da altura, cada casa fica com cerca de 2 cm, ainda adequado para o olhar.
@@ -146,9 +144,8 @@ O Claude atua como **coordenador técnico e de produto**:
 - Status ("Sua vez", "Computador pensando…", "Xeque!") em texto grande no topo do painel.
 
 ### Outras telas
-- **Início:** Continuar partida · Nova partida · Ajustes.
-- **Nova partida:** Nível (3 botões) → Cor (2 botões) → começa.
-- **Menu (durante o jogo):** Voltar ao jogo · Nova partida · Ajustes · Sair.
+- **Início (feito):** carregamento com logotipo → 3 botões de nível (Iniciante, Médio, Avançado); o nível já começa a partida (1 clique). Ele joga de Brancas; a escolha de cor volta na Fase 4. Continuar partida e Ajustes: Fase 4.
+- **Menu (durante o jogo, feito):** a mesma tela de níveis + "Voltar ao jogo". Escolher um nível com partida em andamento pede confirmação (Não à esquerda, Sim à direita).
 - **Promoção:** sobreposição com 4 peças grandes.
 - **Fim de jogo:** resultado em texto grande + Nova partida · Início.
 - **Ajustes:** modo de clique (A/B), tempo de permanência (botões − e +, valor grande no meio), som/voz liga/desliga, mostrar coordenadas liga/desliga.
@@ -189,7 +186,7 @@ O Claude atua como **coordenador técnico e de produto**:
 |---|---|---|
 | **0. Levantamento** | Tabela da seção 1 preenchida | Conversa com meu pai e testes do Tobii atual |
 | **1. Tabuleiro jogável** | Tabuleiro + seleção em 2 passos + regras, humano contra humano | Ele move peças sem erro de seleção |
-| **2. Computador** | Stockfish com 3 níveis + status "pensando" | Partida completa contra o computador |
+| **2. Computador** | Stockfish com 3 níveis + status "pensando" (+ Desfazer, antecipado) | Partida completa contra o computador |
 | **3. Olhar direto** | Investigar o Modo B (seção 4); se viável, implementar dwell interno com anel de progresso | Comparar Modo A × Modo B com ele |
 | **4. Telas e fluxo** | Início, menu, promoção, fim de jogo, confirmações, salvamento | Fechar e reabrir no meio da partida |
 | **5. Teste real e ajustes** | Ajustes finos de tamanho, cores e tempo com base no uso dele | Checklist da seção 9 |
@@ -251,3 +248,11 @@ Anotar: data, nível jogado, erros de seleção observados e o que ele comentou.
 | 20/12/2026 | Fase 1: botão "Nova partida" aparece só no fim da partida; promoção provisória sempre para Dama | Confirmação de Nova partida no meio do jogo e escolha de promoção ficam para a Fase 4 |
 | 20/12/2026 | `lib/chess.js` empacotado como script comum | `file://` bloqueia módulos ES |
 | 20/12/2026 | Peças: conjunto cburnett (GPLv2+) do Lichess, recolorido com a paleta da seção 5 | SVG aberto, contorno bom nos dois tons de casa |
+| 20/12/2026 | Níveis chamam-se Iniciante, Médio e Avançado (Stockfish lite offline em Web Worker; Iniciante = Elo 1320 + 25% de lances aleatórios) | Pedido do Matheus; ele é iniciante |
+| 20/12/2026 | Menu inicial com o nível já iniciando a partida; ele joga sempre de Brancas; escolha de cor fica para a Fase 4 | Economiza cliques: começar = 1 clique |
+| 20/12/2026 | Layout de jogo: status à esquerda, tabuleiro centralizado, Desfazer e Menu à direita; fim de jogo com aviso grande e "Nova partida" | Pedido do Matheus; substitui o painel só à direita da seção 6 |
+| 20/12/2026 | Desfazer antecipado para a Fase 2 (1 clique, volta o lance dele e a resposta do computador); Dica fica de fora | Evita erro permanente; manter simples |
+| 20/12/2026 | Tabuleiro e destaques no esquema padrão do Lichess (`#F0D9B5`/`#B58863`, verde, amarelo-esverdeado, xeque vermelho); interface continua fria e fosca | Pedido do Matheus; substitui a regra de cores frias para o tabuleiro |
+| 20/12/2026 | Peças Staunty (CC BY-NC-SA 4.0, uso pessoal e sem fins comerciais), recoloridas | Mais detalhadas que o conjunto anterior; atenção à licença se o projeto virar comercial |
+| 20/12/2026 | Logotipo (olho com peão) em `img/logo.svg`, usado na abertura, no menu e como favicon; tela de carregamento com indicador calmo | Pedido do Matheus: abrir rápido e leve |
+| 20/12/2026 | Fase 6 deve incluir: ícone de atalho na área de trabalho e servidor local de um clique (o Worker do Stockfish não roda em `file://`) | O app já mostra erro com "Tentar de novo" se aberto sem servidor |

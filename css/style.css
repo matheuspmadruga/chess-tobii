@@ -1,28 +1,34 @@
 /* Estilos do xadrez por olhar. Seções 4, 5 e 6 do CONTEXTO.md.
    Regras: medidas só em vh/vmin/vw (a escala do Windows é 200%), cores frias e foscas,
-   sem :hover, sem rolagem, transições curtas (<= 200 ms). */
+   sem :hover, sem rolagem, transições curtas (<= 200 ms), nada piscando. */
 
 :root {
   /* ====== AJUSTE AQUI ====== */
-  --faixa-topo: 20vh;          /* faixa livre para o launchpad do Controle por olhar */
-  --margem-baixo: 3.5vh;         /* respiro embaixo do tabuleiro */
+  --top-strip: 20vh;            /* faixa livre para o launchpad do Controle por olhar */
+  --bottom-margin: 3.5vh;       /* respiro embaixo do tabuleiro */
   /* ========================= */
 
   /* Paleta (seção 5) */
-  --fundo: #1B2631;
-  --painel: #24323F;
-  --borda: #3E5468;
-  --texto: #E3EAF0;
-  --casa-clara: #C5D3DE;
-  --casa-escura: #6E8BA3;
-  --selecao: #5DADE2;
-  --possivel: #48C9B0;
-  --ultimo: rgba(127, 179, 213, 0.45);
-  --xeque: #E6B07E;
+  --bg: #1B2631;
+  --panel: #24323F;
+  --border: #3E5468;
+  --text: #E3EAF0;
+  --selected: #5DADE2;          /* azul: botões/anel de progresso (interface) */
+  --alert: #E6B07E;             /* âmbar: avisos de texto */
 
-  /* Tabuleiro: ocupa a altura útil (abaixo da faixa), sem passar de 60% da largura */
-  --tab: min(calc(100vh - var(--faixa-topo) - var(--margem-baixo)), 60vw);
-  --casa: calc(var(--tab) / 8);
+  /* Tabuleiro: esquema padrão do Lichess (decisão de 20/12/2026) */
+  --square-light: #F0D9B5;
+  --square-dark: #B58863;
+  --sq-selected: rgba(20, 85, 30, 0.55);   /* casa da peça selecionada */
+  --possible: rgba(20, 85, 30, 0.62);      /* destinos possíveis (um pouco mais forte que o Lichess, p/ contraste) */
+  --last: rgba(155, 199, 0, 0.41);         /* último lance */
+  --check: #D32F2F;                        /* xeque: vermelho do Lichess */
+
+  /* Altura útil abaixo da faixa; o tabuleiro é quadrado e usa toda ela
+     (limitado a 52% da largura para sobrar espaço aos lados). */
+  --usable: calc(100vh - var(--top-strip) - var(--bottom-margin));
+  --board: min(var(--usable), 52vw);
+  --cell: calc(var(--board) / 8);
 }
 
 * { box-sizing: border-box; }
@@ -31,71 +37,191 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;              /* sem rolagem, nunca */
-  background: var(--fundo);
-  color: var(--texto);
+  background: var(--bg);
+  color: var(--text);
   font-family: "Segoe UI", system-ui, sans-serif;
   user-select: none;
   -webkit-user-select: none;
 }
 
-#faixa-topo { height: var(--faixa-topo); }
+button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus { outline: none; }
+p, h1 { margin: 0; }
 
-#jogo {
+#top-strip { height: var(--top-strip); }
+
+[hidden] { display: none !important; }
+.screen { height: calc(100vh - var(--top-strip)); }
+
+/* ---------- Logotipo e carregamento ---------- */
+.logo { width: 22vh; height: 22vh; }
+.logo.small { width: 14vh; height: 14vh; }
+
+#screen-loading {
   display: flex;
-  align-items: flex-start;
-  gap: 4vw;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vh;
+  padding-bottom: 8vh;
+}
+#screen-loading h1 { font-size: 8vh; font-weight: 600; }
+#loading-text { font-size: 5vh; max-width: 80vw; text-align: center; }
+#loading-text.error { color: var(--alert); }
+
+/* Indicador de carregamento: anel com um arco girando devagar (calmo, sem piscar) */
+.spinner {
+  width: 8vh;
+  height: 8vh;
+  border-radius: 50%;
+  border: 1vh solid var(--border);
+  border-top-color: var(--selected);
+  animation: spin 1.6s linear infinite;
+}
+.spinner.stopped { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* ---------- Menu inicial ---------- */
+#screen-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3vh;
   padding: 0 3vw;
-  height: calc(100vh - var(--faixa-topo));
+}
+#screen-menu[hidden] { display: none; }
+.menu-header {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  height: 14vh;
+}
+.menu-header h1 { font-size: 7vh; font-weight: 600; line-height: 1.1; }
+.menu-header p { font-size: 5vh; }
+
+.menu-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 3vh 3vw;
+  width: 100%;
+  height: 52vh;
+}
+.big-button {
+  flex: 0 1 25vw;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1vh;
+  background: var(--panel);
+  border: 0.6vh solid var(--border);
+  border-radius: 3vh;
+  padding: 2vh 1vw;
+}
+.big-button img { width: 25vh; height: 25vh; }
+.big-button span { font-size: 6.4vh; font-weight: 600; line-height: 1.1; text-align: center; }
+.big-button.secondary { background: var(--bg); flex-basis: 18vw; }
+.big-button svg { width: 14vh; height: 14vh; }
+.big-button[hidden] { display: none; }
+/* Com partida em andamento: níveis em uma fila e "Voltar ao jogo" numa fila embaixo
+   (assim a fonte continua >= 36 px e todos os botões >= 140 px) */
+.menu-buttons { flex-wrap: wrap; align-content: center; }
+.menu-buttons:has(#button-back:not([hidden])) { height: 62vh; }
+.menu-buttons:has(#button-back:not([hidden])) .big-button { height: 32vh; }
+.menu-buttons:has(#button-back:not([hidden])) .big-button img { width: 15vh; height: 15vh; }
+#button-back { flex: 0 0 60vw; height: 24vh !important; flex-direction: row; gap: 2vw; }
+#button-back svg { width: 10vh; height: 10vh; }
+
+/* ---------- Confirmação (Sim e Não em lados opostos) ---------- */
+#screen-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+  padding: 0 4vw;
+}
+#confirm-title  { font-size: 7vh; font-weight: 600; margin-top: 2vh; }
+#confirm-detail { font-size: 5.2vh; }
+.confirm-buttons {
+  display: flex;
+  justify-content: space-between;   /* Não na ponta esquerda, Sim na ponta direita */
+  width: 100%;
+  height: 46vh;
+  margin-top: 3vh;
+}
+.confirm-buttons .big-button { flex: 0 0 38vw; }
+.confirm-buttons svg { width: 14vh; height: 14vh; }
+.big-button.wide { flex: none; width: 50vw; height: 22vh; font-size: 6.4vh; font-weight: 600; }
+
+/* Imagens nunca são arrastáveis nem recebem o clique no lugar do botão */
+img { pointer-events: none; -webkit-user-drag: none; }
+
+/* ---------- Jogo: status | tabuleiro | controles ---------- */
+#screen-game {
+  display: grid;
+  grid-template-columns: 1fr var(--board) 1fr;
+  gap: 2vw;
+  padding: 0 2vw;
+  align-items: start;
+  justify-items: stretch;
+}
+#screen-game[hidden] { display: none; }
+
+#board-area {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
 }
 
-/* ---------- Tabuleiro ---------- */
-#tabuleiro {
-  width: var(--tab);
-  height: var(--tab);
-  flex: none;
+#board {
+  width: 100%;
+  height: 100%;
   display: grid;
   grid-template: repeat(8, 1fr) / repeat(8, 1fr);
-  border: 0.6vh solid var(--borda);
+  border: 0.6vh solid var(--border);
 }
 
-.casa {
+.square {
   position: relative;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
-  font: inherit;
-  color: inherit;
-  background: var(--casa-clara);
-  -webkit-tap-highlight-color: transparent;
+  background: var(--square-light);
 }
-.casa.escura { background: var(--casa-escura); }
-.casa:disabled { cursor: default; }      /* não reage: zona segura */
-.casa:focus { outline: none; }
+.square.dark { background: var(--square-dark); }
+.square:disabled { cursor: default; }      /* não reage: zona segura */
 
 /* Último lance: fundo translúcido sobre a cor da casa */
-.casa.ultimo::before {
+.square.last::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--ultimo);
+  background: var(--last);
 }
 
-.casa img {
+.square img {
   position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
+  inset: 2%;
+  width: 96%;
+  height: 96%;
   pointer-events: none;
 }
 
-/* Peça selecionada: borda grossa azul (forma + cor) */
-.casa.selecionada {
-  box-shadow: inset 0 0 0 calc(var(--casa) * 0.09) var(--selecao);
+/* Peça selecionada: fundo verde + borda grossa (forma + cor) */
+.square.selected {
+  background-image: linear-gradient(var(--sq-selected), var(--sq-selected));
+  box-shadow: inset 0 0 0 calc(var(--cell) * 0.08) rgba(20, 85, 30, 0.9);
 }
 
 /* Destino livre: círculo central verde-água */
-.casa.destino::after {
+.square.target::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -104,55 +230,110 @@ html, body {
   height: 40%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--possivel);
+  background: var(--possible);
 }
 /* Destino com captura: anel grande (forma diferente do círculo cheio) */
-.casa.destino.captura::after {
+.square.target.capture::after {
   width: 86%;
   height: 86%;
   background: transparent;
-  border: calc(var(--casa) * 0.08) solid var(--possivel);
+  border: calc(var(--cell) * 0.08) solid var(--possible);
 }
 
-/* Xeque: anel âmbar ao redor do rei */
-.casa.xeque::after {
+/* Xeque: brilho vermelho (como no Lichess) + anel ao redor do rei */
+.square.check {
+  background-image: radial-gradient(ellipse at center, rgba(255,0,0,0.85) 0%, rgba(231,0,0,0.7) 30%, rgba(169,0,0,0) 85%);
+}
+.square.check::after {
   content: "";
   position: absolute;
   inset: 3%;
   border-radius: 50%;
-  border: calc(var(--casa) * 0.08) solid var(--xeque);
+  border: calc(var(--cell) * 0.08) solid var(--check);
 }
 
-/* ---------- Painel de status ---------- */
-#painel {
-  flex: 1;
+/* ---------- Painel de status (esquerda, sem cliques) ---------- */
+#status-panel {
+  height: var(--board);
   min-width: 0;
-  height: var(--tab);
-  padding: 3vh 3vh;
-  background: var(--painel);
-  border: 0.4vh solid var(--borda);
+  padding: 2.5vh 1.6vw;
+  background: var(--panel);
+  border: 0.4vh solid var(--border);
+  border-radius: 2vh;
   display: flex;
   flex-direction: column;
-  gap: 3vh;
+  gap: 2.5vh;
+  overflow: hidden;
 }
-#painel p { margin: 0; line-height: 1.2; }
-#status-vez   { font-size: 7vh; font-weight: 600; }
-#status-aviso { font-size: 6vh; font-weight: 600; min-height: 7vh; }
-#status-aviso.alerta { color: var(--xeque); }   /* âmbar só para o xeque */
-#status-lance { font-size: 4.7vh; }
+#status-turn  { font-size: 5.6vh; font-weight: 600; line-height: 1.15; }
+#status-alert { font-size: 5.2vh; font-weight: 600; line-height: 1.15; }
+#status-alert.alert { color: var(--alert); }   /* âmbar só para o xeque */
+#status-last  { font-size: 4.8vh; line-height: 1.2; margin-top: auto; }
 
-#botao-nova {
-  margin-top: auto;
-  height: 22vh;
+/* ---------- Controles (direita) ---------- */
+#controls {
+  height: var(--board);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4vh;
+}
+.control-button {
+  height: 26vh;
   width: 100%;
-  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1vh;
+  background: var(--panel);
+  border: 0.6vh solid var(--border);
+  border-radius: 2.5vh;
   font-size: 6vh;
   font-weight: 600;
-  color: var(--texto);
-  background: var(--fundo);
-  border: 0.6vh solid var(--borda);
-  border-radius: 2vh;
-  -webkit-tap-highlight-color: transparent;
 }
-#botao-nova[hidden] { display: none; }
-#botao-nova:focus { outline: none; }
+.control-button svg { width: 9vh; height: 9vh; }
+.control-button:disabled { opacity: 0.4; }
+
+/* Ícones de traço (herdam a cor do texto) */
+svg { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Fim de jogo: aviso grande sobre o tabuleiro ---------- */
+#end-card {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3vh 2vw 3vh;
+  background: var(--panel);
+  border: 0.8vh solid var(--border);
+  border-radius: 3vh;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+}
+#end-card[hidden] { display: none; }
+#end-card.mate { border-color: var(--alert); }
+#end-title { font-size: 7.4vh; font-weight: 700; line-height: 1.1; }
+#end-card.mate #end-title { color: var(--alert); }
+#end-detail { font-size: 5.2vh; line-height: 1.15; }
+#button-again {
+  height: 18vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  margin-top: 1vh;
+  background: var(--bg);
+  color: var(--text);
+  border: 1vh solid var(--selected);
+  border-radius: 2.5vh;
+  font-size: 6vh;
+  font-weight: 700;
+}
+#button-again svg { width: 7vh; height: 7vh; stroke-width: 5; }
