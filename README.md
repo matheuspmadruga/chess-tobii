@@ -1,35 +1,60 @@
 # Xadrez Tobii
 
-Jogo de xadrez minimalista para ser jogado apenas com o olhar (Tobii Eye Tracker 5 + Controle por olhar do Windows 11). Funciona offline, sem instalar nada.
+Jogo de xadrez minimalista para ser jogado apenas com o olhar (Tobii Eye Tracker 5 + Controle por olhar do Windows 11). Funciona offline.
 
 Veja o `CONTEXTO.md` para requisitos, fases e decisões.
 
-## Estado atual: Fase 1 (tabuleiro jogável)
+## Estado atual: Fase 2 (computador como adversário)
 
-Humano contra humano, só com o clique esquerdo (Modo A). Cada jogada são 2 cliques: a peça e depois o destino.
+Ele joga de Brancas contra o Stockfish, só com o clique esquerdo (Modo A).
 
-- Clicar na mesma peça de novo cancela; clicar em outra peça sua troca a seleção.
-- Só reagem as peças de quem joga (que têm lance) e os destinos possíveis.
-- A faixa do topo (20% da altura) fica livre para o launchpad. Para mudar, edite `--faixa-topo` em `css/style.css`.
-- Ainda não há: computador como adversário, Desfazer, Dica, escolha de promoção (sempre vira Dama), salvamento.
+- **Abertura:** tela de carregamento com o logotipo e depois 3 botões de nível: Iniciante, Médio, Avançado. O nível já começa a partida (1 clique).
+- **Jogada:** 2 cliques (a peça e o destino). O computador responde sozinho ("Computador pensando…").
+- **Desfazer:** 1 clique volta a jogada dele e a resposta do computador.
+- **Menu:** volta à tela de níveis, com "Voltar ao jogo". Trocar de partida com uma em andamento pede confirmação (Não à esquerda, Sim à direita).
+- **Fim de jogo:** aviso grande sobre o tabuleiro (xeque-mate, empate) com "Nova partida" no mesmo nível.
+- Só reagem ao clique as peças que podem jogar e os destinos possíveis. A faixa do topo (20% da altura) fica livre para o launchpad: ajuste `--top-strip` em `css/style.css`.
+- Ainda não há: escolha de cor, Dica, escolha de promoção (sempre Dama), salvamento, ajustes.
+
+### Níveis
+
+| Nível | Força do Stockfish | Tempo por lance |
+|---|---|---|
+| Iniciante | Elo 1320 (mínimo) + 25% de lances aleatórios | 0,2 s |
+| Médio | Elo 1800 | 0,6 s |
+| Avançado | força total (versão lite) | 1,5 s |
+
+Para mudar, edite `LEVELS` em `js/engine.js`.
 
 ## Como rodar
 
-Abra o `index.html` no Edge ou Chrome e aperte F11 (tela cheia). Não precisa de servidor nem de internet.
+O motor roda num Web Worker, que o Chrome/Edge **não permitem** com `file://`. Abra por um servidor local:
+
+```
+cd chess-tobii
+python -m http.server 8000
+```
+
+e acesse `http://localhost:8000` no Edge ou Chrome (F11 para tela cheia). Se abrir o `index.html` direto do disco, aparece um aviso com o botão "Tentar de novo". O atalho de um clique (servidor local + tela cheia) fica para a Fase 6.
 
 ## Estrutura
 
 ```
-index.html        página única
-css/style.css     estilos (medidas em vh/vmin, paleta fria e fosca)
-js/app.js         fluxo da partida e status
-js/board.js       desenho do tabuleiro
-js/gaze.js        bloqueio de 600 ms contra acionamento duplo
-lib/chess.js      regras do xadrez
-pecas/            peças em SVG
+index.html          página única (carregando, menu, confirmação, jogo)
+css/style.css       estilos (medidas em vh/vmin; tabuleiro no esquema do Lichess)
+js/app.js           telas e fluxo da partida
+js/board.js         desenho do tabuleiro
+js/engine.js        Stockfish em Web Worker e níveis
+js/gaze.js          bloqueio de 600 ms contra acionamento duplo
+lib/chess.js        regras do xadrez
+lib/stockfish/      Stockfish 19 lite (WASM, thread única)
+pecas/              peças em SVG
+img/logo.svg        logotipo e favicon
 ```
 
 ## Licenças de terceiros
 
-- **chess.js** 1.4.0, de Jeff Hlywa: licença BSD-2-Clause (`lib/chess.js-LICENSE.txt`). O arquivo `lib/chess.js` é a build ESM da biblioteca empacotada como script comum, sem alteração de lógica.
-- **Peças de xadrez** (conjunto "cburnett"), de Colin M. L. Burnett, obtidas do repositório do Lichess (`lichess-org/lila`): licença GPLv2+. Apenas as cores foram trocadas, para combinar com a paleta do projeto. Texto da licença: https://www.gnu.org/licenses/gpl-2.0.txt
+- **chess.js** 1.4.0, de Jeff Hlywa: BSD-2-Clause (`lib/chess.js-LICENSE.txt`).
+- **Stockfish.js** 19 (build WASM de Nathan Rugg, a partir do Stockfish): GPL-3.0 (`lib/stockfish/Copying.txt`). Fonte: https://github.com/nmrugg/stockfish.js
+- **Peças Staunty**, de sadsnake1 (conjunto do Lichess, extraído do pacote `cm-chessboard`): **CC BY-NC-SA 4.0**, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Apenas as cores foram trocadas. Uso **não comercial**; se o projeto for distribuído de forma comercial, troque o conjunto (a versão anterior usava "cburnett", GPLv2+, no histórico do Git).
+- **Logotipo** (`img/logo.svg`): desenho próprio do projeto.
