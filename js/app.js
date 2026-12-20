@@ -175,7 +175,8 @@
     if (targets.has(square)) {
       // 2º clique: faz a jogada. Promoção provisória: sempre Dama (a escolha vem na Fase 4).
       const m = targets.get(square);
-      game.move({ from: m.from, to: m.to, promotion: "q" });
+      const done = game.move({ from: m.from, to: m.to, promotion: "q" });
+      Sound.play(done.captured ? "capture" : "move");
       last = { from: m.from, to: m.to };
       select(null);
       render();
@@ -196,7 +197,8 @@
   }
 
   function applyComputerMove(from, to, promotion) {
-    game.move({ from, to, promotion });
+    const done = game.move({ from, to, promotion });
+    Sound.play(done.captured ? "capture" : "move");
     last = { from, to };
     thinking = false;
     render();
@@ -242,6 +244,16 @@
     select(null);
     render();
   }));
+
+  // Som das jogadas: liga/desliga (a escolha fica guardada)
+  const buttonSound = $("button-sound");
+  function updateSoundButton() {
+    const on = Sound.isEnabled();
+    buttonSound.classList.toggle("off", !on);
+    $("sound-label").textContent = on ? "Com som" : "Mudo";
+  }
+  buttonSound.addEventListener("click", () => Gaze.activate("sound", () => { Sound.toggle(); updateSoundButton(); }));
+  updateSoundButton();
 
   $("button-menu").addEventListener("click", () => Gaze.activate("menu", openMenu));
 

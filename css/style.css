@@ -4,7 +4,7 @@
 
 :root {
   /* ====== AJUSTE AQUI ====== */
-  --top-strip: 20vh;            /* faixa livre para o launchpad do Controle por olhar */
+  --top-strip: 10vh;            /* faixa livre para o launchpad do Controle por olhar */
   --bottom-margin: 1vh;         /* respiro embaixo do tabuleiro (era 3.5vh) */
   /* ========================= */
 
@@ -280,7 +280,7 @@ img { pointer-events: none; -webkit-user-drag: none; }
   gap: 4vh;
 }
 .control-button {
-  height: 31vh;                 /* +20% (era 26vh) */
+  height: 28vh;                 /* 3 botões: 28 + 24 + 28 + 2 lacunas de 4vh = 88vh */
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -293,7 +293,15 @@ img { pointer-events: none; -webkit-user-drag: none; }
   font-size: 6vh;
   font-weight: 600;
 }
-.control-button svg { width: 11vh; height: 11vh; }
+.control-button svg { width: 10vh; height: 10vh; }
+/* Botão de som: o menos usado, mas ainda >= 140 px (24vh = 144 px em 960×600) */
+.control-button.small { height: 24vh; gap: 0.5vh; }
+.control-button.small svg { width: 8vh; height: 8vh; }
+/* Estado do som por forma (ondas = ligado, X = mudo) e não só por cor */
+#button-sound .muted { display: none; }
+#button-sound.off .waves { display: none; }
+#button-sound.off .muted { display: inline; }
+#button-sound.off { background: var(--bg); }
 .control-button:disabled { opacity: 0.4; }
 
 /* Ícones de traço (herdam a cor do texto) */
